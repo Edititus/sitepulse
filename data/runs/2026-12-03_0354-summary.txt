@@ -1,0 +1,67 @@
+SitePulse daily check: 3 Dec 2026 (mobile, lab test)
+Tested 897 pages on 6 sites in 51 min. 9 could not be tested.
+Pass = LCP ≤ 2.5 s, CLS ≤ 0.1, TBT ≤ 200 ms.
+⚠ 6 pages got worse since last check (see the alert message).
+
+GE: 473 tested · 3% pass · median score 67 · median LCP 4.4 s · 5 errors
+ORG: 86 tested · 0% pass · median score 53 · median LCP 4.4 s
+D1CU: 150 tested · 0% pass · median score 52 · median LCP 8.0 s
+D1CC: 55 tested · 2% pass · median score 56 · median LCP 5.1 s · 4 errors
+DOG: 84 tested · 0% pass · median score 50 · median LCP 8.0 s
+VD: 49 tested · 13% pass · median score 68 · median LCP 3.8 s
+
+Slowest pages (time until main content shows):
+1. GE /blogs: 42.6 s (score 30)
+2. ORG /day-1-cpt-universities-by-on-site-frequency: 36.8 s (score 48)
+3. ORG /cheapest-day-1-cpt-universities: 33.6 s (score 39)
+4. GE /westcliff-application: 31.4 s (score 9)
+5. ORG /top-15-day-1-cpt-universities: 31.4 s (score 25)
+
+Needs a look: 1 page measured over 60 s, usually a popup or banner that appears very late: VD /guides/gi-bill/california
+
+Could not be tested:
+- D1CC /ads: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-day1cpt-comprehensive: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-phd: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-westcliff: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- GE /ai-school-data/aua: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- +4 more in the results file
+
+GitHub minutes used this month: about 105 of 2,000 free.
+
+Full results: https://github.com/Edititus/sitepulse/actions/runs/47031148615
+
+----
+
+SitePulse alert: 6 pages got worse (3 Dec 2026, confirmed by 3 tests)
+
+1. D1CU /avila-university-arizona
+   Main content shows: usually 5.0 s, never above 6.5 s in its last 5 tests, now 18.0 s
+   Likely cause: Most of the wait (68%) is the main element ("Avila University Arizona") being ready but not shown yet, usually because scripts or styles block it
+   Likely cause: Biggest blocking file: static-assets.searchatlas.com/…/dynamic_optimization.js
+   Compared with: its usual result (last tests up to 1 Dec)
+
+2. D1CU /ottawa-university/msn
+   Main content shows: usually 3.7 s, never above 3.9 s in its last 5 tests, now 12.7 s
+   Likely cause: Most of the wait (83%) is the main element ("Ottawa University") being ready but not shown yet, usually because scripts or styles block it
+   Likely cause: Biggest blocking file: static-assets.searchatlas.com/…/dynamic_optimization.js
+   Compared with: its usual result (last tests up to 1 Dec)
+
+3. D1CU /washington-university-of-science-and-technology/ms-information-technology
+   Main content shows: usually 3.9 s, never above 11.5 s in its last 5 tests, now 15.1 s
+   Likely cause: Most of the wait (83%) is the main element ("Washington University of Science and Tec") being ready but not shown yet, usually because scripts or styles block it
+   Likely cause: Biggest blocking file: day1cptuniversities.com/…/template_mobile-nav.min.css
+   Compared with: its usual result (last tests up to 1 Dec)
+
+4. GE /partners/institutions/application-form
+   Layout jumping (CLS): usually 0, never above 0 in its last 5 tests, now 0.624
+   Likely cause: The main element changed: was "GoElite University Partner Application", now "GoElite.Com Logo"
+   Likely cause: Most of the wait (51%) is the main image ("GoElite.Com Logo") starting to download late, so it may be lazy-loaded or not preloaded
+   Known issue: Orphaned blog-meeting pop-up still loads on every page (no button opens it).
+   Compared with: its usual result (last tests up to 1 Dec)
+
+5. ORG template /news/*: 2 pages (e.g. /news/dv-2027-lottery-appeals-court-stay)
+   Main content shows: usually 2.4 s, never above 5.1 s in its last 3 tests, now 8.1 s
+   Likely cause: Most of the wait (99%) is the main element ("The DV-2027 Diversity Visa lottery did n") being ready but not shown yet, usually because scripts or styles block it
+   Likely cause: Biggest blocking file: day1cpt.org/…/template_column-navigation.min.css
+   Compared with: its usual result (last tests up to 26 Nov)
