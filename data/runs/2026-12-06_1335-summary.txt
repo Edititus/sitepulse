@@ -1,0 +1,86 @@
+SitePulse daily check: 6 Dec 2026 (mobile, lab test)
+Tested 865 pages on 6 sites in 47 min. 12 could not be tested.
+Pass = LCP ≤ 2.5 s, CLS ≤ 0.1, TBT ≤ 200 ms.
+⚠ 10 pages got worse since last check (see the alert message).
+
+GE: 465 tested · 2% pass · median score 65 · median LCP 4.1 s · 8 errors
+ORG: 77 tested · 0% pass · median score 41 · median LCP 4.6 s
+D1CU: 147 tested · 0% pass · median score 47 · median LCP 12.3 s
+D1CC: 43 tested · 7% pass · median score 58 · median LCP 5.2 s · 4 errors
+DOG: 75 tested · 0% pass · median score 54 · median LCP 4.4 s
+VD: 58 tested · 4% pass · median score 68 · median LCP 3.2 s
+
+Slowest pages (time until main content shows):
+1. GE /westcliff-application: 45.6 s (score 17)
+2. ORG /day-1-cpt-universities-by-on-site-frequency: 42.6 s (score 28)
+3. GE /blogs: 36.0 s (score 32)
+4. VD /guides/gi-bill/california: 35.5 s (score 62)
+5. GE /referral: 33.6 s (score 41)
+
+Could not be tested:
+- D1CC /ads: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-day1cpt-comprehensive: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-phd: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-westcliff: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- GE /ai-application-guide/ctx: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- +7 more in the results file
+
+GitHub minutes used this month: about 262 of 2,000 free.
+
+Full results: https://github.com/Edititus/sitepulse/actions/runs/47655866441
+
+----
+
+SitePulse alert: 10 pages got worse (6 Dec 2026, confirmed by 3 tests)
+
+1. D1CU /anderson-university
+   Main content shows: usually 4.4 s, never above 5.9 s in its last 5 tests, now 12.6 s
+   Likely cause: Most of the wait (71%) is the main element ("Trine University") being ready but not shown yet, usually because scripts or styles block it
+   Likely cause: Biggest blocking file: static-assets.searchatlas.com/…/dynamic_optimization.js
+   Compared with: its usual result (last tests up to 5 Dec)
+
+2. D1CU /belhaven-university
+   Main content shows: usually 4.5 s, never above 4.5 s in its last 5 tests, now 12.5 s
+   Likely cause: Most of the wait (77%) is the main element ("Trine University") being ready but not shown yet, usually because scripts or styles block it
+   Likely cause: Biggest blocking file: static-assets.searchatlas.com/…/dynamic_optimization.js
+   Compared with: its usual result (last tests up to 5 Dec)
+
+3. D1CU /curry-college
+   Main content shows: usually 5.6 s, never above 13.6 s in its last 5 tests, now 17.5 s
+   Likely cause: Most of the wait (84%) is the main element ("D1CU Banner-Mar-30-2025-09-37-11-6674-PM") being ready but not shown yet, usually because scripts or styles block it
+   Likely cause: Biggest blocking file: static-assets.searchatlas.com/…/dynamic_optimization.js
+   Compared with: its usual result (last tests up to 5 Dec)
+
+4. D1CU template /goldey-beacom-college/*: 2 pages (e.g. /goldey-beacom-college/mba)
+   Page frozen by scripts (TBT): usually 551 ms, never above 1693 ms in its last 5 tests, now 2804 ms
+   Likely cause: Most of the wait (57%) is the main element ("Goldey-Beacom College") being ready but not shown yet, usually because scripts or styles block it
+   Likely cause: Biggest blocking file: static-assets.searchatlas.com/…/dynamic_optimization.js
+   Likely cause: Heaviest third-party script: Google Tag Manager (1265 ms of work)
+   Compared with: its usual result (last tests up to 5 Dec)
+
+5. D1CU /tennessee-wesleyan-university/ms-business-analytics
+   Main content shows: usually 4.9 s, never above 6.1 s in its last 5 tests, now 13.8 s
+   Likely cause: Most of the wait (87%) is the main element ("Tennessee Wesleyan University") being ready but not shown yet, usually because scripts or styles block it
+   Likely cause: Biggest blocking file: static-assets.searchatlas.com/…/dynamic_optimization.js
+   Compared with: its usual result (last tests up to 5 Dec)
+
+6. GE /admission-agent-database/how-our-free-service-works-fees-waivers-and-the-200-referral
+   Main content shows: usually 4.2 s, never above 5.7 s in its last 2 tests, now 9.7 s
+   Likely cause: Most of the wait (81%) is the main element ("goelite") being ready but not shown yet, usually because scripts or styles block it
+   Likely cause: Biggest blocking file: 7052064.fs1.hubspotusercontent-na1.net/…/template_article.min.css
+   Compared with: its usual result (last tests up to 29 Nov)
+
+7. ORG template /news/*: 2 pages (e.g. /news/eb-1b-green-card-private-companies)
+   Layout jumping (CLS): usually 0.0195, never above 0.039 in its last 2 tests, now 0.154
+   Likely cause: Most of the wait (96%) is the main element ("A private company with a qualifying rese") being ready but not shown yet, usually because scripts or styles block it
+   Likely cause: Biggest blocking file: day1cpt.org/…/template_mobile-nav.min.css
+   Similar past fix: Layout jumping because space isn't reserved (goelite.com (June–July): gallery slider, /universities filter bar, intro icons, Recent Events cards). What worked: Reserve the element's space in CSS before it loads (min-height, aspect-ratio with width: 100%, or a fixed icon box). Result: Gallery slider CLS 0.261 → about 0; filter bar 0.0266 → 0.
+   Watch out: Edit module.css, never the generated .min.css.
+   Compared with: its usual result (last tests up to 29 Nov)
+
+8. VD /7c95a9b8-9c44-471c-b920-04f5b783fd0b
+   Layout jumping (CLS): usually 0, never above 0 in its last 5 tests, now 0.261
+   Likely cause: The main element changed: was "Veterans in the Park", now "Veterans in the Park is a documentary-style interview podcast from VeteranDegre…"
+   Likely cause: Most of the wait (100%) is the main element ("Veterans in the Park is a documentary-st") being ready but not shown yet, usually because scripts or styles block it
+   Likely cause: Biggest blocking file: 241839045.fs1.hubspotusercontent-na2.net/…/index-lmkptd1h.css
+   Compared with: its usual result (last tests up to 5 Dec)
