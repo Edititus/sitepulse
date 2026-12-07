@@ -1,0 +1,74 @@
+SitePulse daily check: 7 Dec 2026 (mobile, lab test)
+Tested 883 pages on 6 sites in 50 min. 10 could not be tested.
+Pass = LCP ≤ 2.5 s, CLS ≤ 0.1, TBT ≤ 200 ms.
+⚠ 15 pages got worse since last check (see the alert message).
+Watching 4 pages that looked slower today: rechecked tomorrow, alert only if still slower.
+
+GE: 461 tested · 2% pass · median score 62 · median LCP 4.5 s · 6 errors
+ORG: 74 tested · 0% pass · median score 41 · median LCP 4.7 s
+D1CU: 142 tested · 0% pass · median score 54 · median LCP 5.1 s
+D1CC: 51 tested · 6% pass · median score 56 · median LCP 5.0 s · 4 errors
+DOG: 91 tested · 0% pass · median score 40 · median LCP 6.3 s
+VD: 64 tested · 3% pass · median score 68 · median LCP 3.1 s
+
+Slowest pages (time until main content shows):
+1. VD /guides/gi-bill/california: 55.6 s (score 50)
+2. GE /westcliff-application: 45.5 s (score 14)
+3. ORG /top-15-day-1-cpt-universities: 31.9 s (score 35)
+4. GE /blogs: 31.7 s (score 40)
+5. DOG /day-1-cpt-universities/midwest: 30.1 s (score 39)
+
+Could not be tested:
+- D1CC /ads: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-day1cpt-comprehensive: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-phd: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-westcliff: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- GE /ai-application-guide/ctx: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- +5 more in the results file
+
+GitHub minutes used this month: about 320 of 2,000 free.
+
+Full results: https://github.com/Edititus/sitepulse/actions/runs/47854738934
+
+----
+
+SitePulse alert: 15 pages got worse (7 Dec 2026, confirmed by 3 tests)
+
+1. DOG sitewide: the same change on 15 pages (e.g. /events/curry-fall1-26)
+   Something shared by these pages (header, footer, banner or pop-up) is the likely source.
+   New script source: cdnjs.cloudflare.com
+   Likely cause: Something new is loading from cdnjs.cloudflare.com
+   Likely cause: The main element changed: was "1-Nov-05-2026-06-02-37-6573-PM", now "New affordable MSCS option at East Coast"
+   Compared with: its usual result (last tests up to 30 Nov)
+
+----
+
+SitePulse weekly report: week to 7 Dec 2026
+2998 pages tested this week · 2% pass Google's targets.
+
+Slowest 10 pages (time until main content shows):
+1. VD /guides/gi-bill/california: 55.6 s (score 50)
+2. GE /westcliff-application: 45.5 s (score 14)
+3. DOG /day-1-cpt-universities/south: 32.1 s (score 45)
+4. ORG /top-15-day-1-cpt-universities: 31.9 s (score 35)
+5. GE /blogs: 31.7 s (score 40)
+6. DOG /day-1-cpt-universities/midwest: 30.1 s (score 39)
+7. GE /referral: 28.9 s (score 39)
+8. VD /guides/veteran-medical-benefits: 28.8 s (score 60)
+9. GE /dev-site-test: 28.0 s (score 30)
+10. GE /blogs/apple-names-john-ternus-ceo-cook-executive-chair: 27.1 s (score 30)
+
+Needs a look: 1 page measured over 60 s, usually a popup or banner that appears very late:
+- ORG /news/7-alternative-paths-if-h1b-lottery-not-selected: 70.1 s (late element: "American flag draped with wooden letters spelling ")
+
+Could not be tested (29):
+- D1CC /ads: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-day1cpt-comprehensive: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-phd: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-westcliff: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- GE /ai-school-data/iwu: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- GE /ai-school-data/lamar: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- GE /ai-school-data/mo: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- GE /ai-school-data/ncwu: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- GE /ai-school-data/so: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- GE /ai-school-data/au: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
