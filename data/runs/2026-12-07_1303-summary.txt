@@ -1,0 +1,27 @@
+SitePulse daily check: 7 Dec 2026 (mobile, lab test)
+Tested 2 pages on 1 site in 2 min.
+Pass = LCP ≤ 2.5 s, CLS ≤ 0.1, TBT ≤ 200 ms.
+⚠ 1 page got worse since last check (see the alert message).
+
+GE: 2 tested · 0% pass · median score 36 · median LCP 9.5 s
+
+Slowest pages (time until main content shows):
+1. GE /: 11.9 s (score 34)
+2. GE /dev-site-test: 7.2 s (score 37)
+
+GitHub minutes used this month: about 269 of 2,000 free.
+
+Full results: https://github.com/Edititus/sitepulse/actions/runs/47826430511
+
+----
+
+SitePulse alert: 1 page got worse (7 Dec 2026, confirmed by 3 tests)
+
+1. GE /dev-site-test
+   New script source: static.doubleclick.net, www.google.com, www.youtube.com
+   New embed (calendar, video, chat…): www.youtube.com
+   Likely cause: Something new is loading from static.doubleclick.net and www.google.com
+   Likely cause: The page got heavier: 7.5 MB → 9.7 MB
+   Similar past fix: Video embed loading on page open (D1CU homepage, Oct). What worked: Add loading="lazy" to the YouTube iframe so it loads when someone scrolls to it. Result: Part of the combined D1CU Oct 2 result.
+   Known issue: Orphaned blog-meeting pop-up still loads on every page (no button opens it).
+   Compared with: its usual result (last tests up to 7 Dec)
