@@ -1,0 +1,14 @@
+SitePulse daily check: 7 Dec 2026 (mobile, lab test)
+Tested 2 pages on 1 site in 1 min.
+Pass = LCP ≤ 2.5 s, CLS ≤ 0.1, TBT ≤ 200 ms.
+No page went outside its normal range.
+
+GE: 2 tested · 0% pass · median score 45 · median LCP 10.4 s
+
+Slowest pages (time until main content shows):
+1. GE /: 17.1 s (score 39)
+2. GE /dev-site-test: 3.6 s (score 51)
+
+GitHub minutes used this month: about 266 of 2,000 free.
+
+Full results: https://github.com/Edititus/sitepulse/actions/runs/47819857332
