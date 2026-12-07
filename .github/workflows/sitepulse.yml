@@ -55,6 +55,7 @@ jobs:
         env:
           PAGESPEED_API_KEY: ${{ secrets.PAGESPEED_API_KEY }}
           LARK_WEBHOOK_URL: ${{ secrets.LARK_WEBHOOK_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }} # optional: draft fixes in alerts
           GITHUB_TOKEN: ${{ github.token }}
         run: >
           node src/monitor.ts

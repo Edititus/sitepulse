@@ -25,7 +25,13 @@
     "cls_min_increase": 0.05,
     "min_history": 2,
     "history_size": 5,
-    "max_suspects": 30
+    "max_suspects": 30,
+    "sitewide_min": 5,
+    "watch_max": 20
+  },
+  "ai": {
+    "model": "claude-sonnet-5-5",
+    "max_alerts": 5
   },
   "sites": [
     {
@@ -35,6 +41,9 @@
       "sitemap": "https://goelite.com/sitemap.xml",
       "exclude": [
         "^/zh(/|$)"
+      ],
+      "test_urls": [
+        "https://goelite.com/dev-site-test"
       ]
     },
     {

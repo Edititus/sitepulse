@@ -1,6 +1,8 @@
-// SitePulse daily check: read sitemaps, choose today's pages, test them, compare
-// each page with its own last result, confirm anything that got worse with a
-// second test, save the results and tell Lark (summary + alerts + weekly list).
+// SitePulse daily check: read sitemaps, choose today's pages (plus test pages and
+// yesterday's watch list), test them, compare each page with its normal range,
+// confirm anything that got worse with two more tests, recheck only-slower pages the
+// next day, group the same change across a site, add a draft fix, save the results
+// and tell Lark (summary + alerts + weekly list).
 //
 // Usage:
 //   node src/monitor.ts                      # today's daily selection, all sites
@@ -15,7 +17,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { loadConfig, type Strategy } from "./config.ts";
 import { applyExcludes, dayNumberUtc, fetchSitemapUrls, selectPages, type Selected } from "./pages.ts";
-import { RateLimiter, runTest } from "./psi.ts";
+import { RateLimiter, errorStatus, runTest } from "./psi.ts";
 import { sendText } from "./lark.ts";
 import { buildMessage, passes, type ResultRow } from "./report.ts";
 import { keyOf, recentByPage, runFiles } from "./history.ts";
@@ -26,6 +28,8 @@ import {
 import { buildWeekly, latestIncludingErrors } from "./weekly.ts";
 import { minutesThisMonth } from "./github.ts";
 import { applyAccepted, loadPlaybook, playbookLines } from "./playbook.ts";
+import { latestAny, needsRecheck, sharedGroups, sharedKey, watchList, type SharedGroup } from "./triage.ts";
+import { draftFix } from "./ai.ts";
 
 const { values: args } = parseArgs({
   options: {
@@ -61,6 +65,15 @@ const runLink = process.env.GITHUB_RUN_ID
   ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
   : null;
 
+const RUNS_DIR = "data/runs";
+const rules: AlertRules = { ...DEFAULT_RULES, ...(config.alerts ?? {}) };
+const recentFiles = runFiles(RUNS_DIR, started, 30, runId);
+// Pages that looked worse in a recent run and wait for their recheck (rechecked ones first).
+const watched = watchList(runFiles(RUNS_DIR, started, 3, runId));
+const carryOver = [...watched.values()]
+  .sort((a, b) => Number(!!b.retested) - Number(!!a.retested))
+  .slice(0, rules.watch_max);
+
 // 1. Page lists.
 const plan: Array<Selected & { site: string }> = [];
 const sitemapErrors: Record<string, string> = {};
@@ -75,6 +88,10 @@ for (const site of sites) {
       mode: mode === "full" ? "full" : "daily",
     });
     if (limit) chosen = chosen.slice(0, limit);
+    // Test pages (not in the sitemap) every day, and yesterday's watch list for its recheck.
+    const have = new Set(chosen.map((c) => c.url));
+    for (const url of site.test_urls ?? []) if (!have.has(url)) (have.add(url), chosen.push({ url, reason: "test-page" }));
+    for (const r of carryOver) if (r.site === site.code && !have.has(r.url)) (have.add(r.url), chosen.push({ url: r.url, reason: "watch" }));
     const byReason = chosen.reduce<Record<string, number>>((a, c) => ((a[c.reason] = (a[c.reason] ?? 0) + 1), a), {});
     console.log(`${site.code}: ${all.length} pages in sitemap, ${chosen.length} chosen ${JSON.stringify(byReason)}`);
     plan.push(...chosen.map((c) => ({ ...c, site: site.code })));
@@ -133,11 +150,11 @@ await runPool(jobs, async (job) => {
   if (done % 25 === 0 || done === jobs.length) console.log(`  ${done}/${jobs.length} tested`);
 });
 
-// 3. Compare each page with its usual result (median of its last few results).
-//    Anything that looks clearly worse is tested twice more and only alerts if all three tests agree.
-const RUNS_DIR = "data/runs";
-const rules: AlertRules = { ...DEFAULT_RULES, ...(config.alerts ?? {}) };
-const history = recentByPage(runFiles(RUNS_DIR, started, 30, runId), rules.history_size);
+// 3. Compare each page with its normal range (its last few results). Anything clearly worse
+//    is tested twice more and only counts if all three tests agree. Only-slower changes then
+//    wait for the next-day recheck; the same change on many pages of a site alerts once.
+const history = recentByPage(recentFiles, rules.history_size);
+const lastSeen = latestAny(recentFiles);
 const playbook = loadPlaybook("playbook.json");
 const baselines = new Map<string, Baseline>();
 const suspects: Array<{ index: number; first: Detection; jump: number }> = [];
@@ -148,16 +165,34 @@ rows.forEach((row, index) => {
   const first = detect(row, base, config.thresholds, rules);
   if (first.kinds.length) suspects.push({ index, first, jump: (row.lab?.lcp_ms ?? 0) / (base.lab?.lcp_ms || 1) });
 });
-// Biggest jumps first, so the retest budget goes to the most likely real problems.
-suspects.sort((x, y) => y.jump - x.jump);
-const maxSuspects = Math.max(0, parseInt(args["max-retests"]!, 10) || config.alerts?.max_suspects || 30);
-const toRetest = suspects.slice(0, maxSuspects);
-console.log(`${baselines.size} pages have enough history to compare. ${suspects.length} look worse; re-testing ${toRetest.length} twice each.`);
 
-const alerts: Alert[] = [];
-let unconfirmed = suspects.length - toRetest.length;
+// The same change on many pages of one site: retest a few of them, alert once.
+const REPRESENTATIVES = 3;
+const groups = sharedGroups(
+  suspects.map((x) => ({ index: x.index, site: rows[x.index].site, key: sharedKey(x.first, rows[x.index]) })),
+  rules.sitewide_min,
+);
+const groupOf = new Map<number, SharedGroup>();
+const notRetested = new Set<number>();
+for (const g of groups) {
+  // Pages from the watch list first, so they get their recheck.
+  g.members.sort((a, b) =>
+    Number(watched.has(keyOf(rows[b]))) - Number(watched.has(keyOf(rows[a]))) || rows[a].url.localeCompare(rows[b].url));
+  g.members.forEach((m, i) => (groupOf.set(m, g), i >= REPRESENTATIVES && notRetested.add(m)));
+}
+// Group representatives first, then the biggest jumps, so the retest budget goes to the most likely real problems.
+const candidates = suspects
+  .filter((x) => !notRetested.has(x.index))
+  .sort((x, y) => Number(groupOf.has(y.index)) - Number(groupOf.has(x.index)) || y.jump - x.jump);
+const maxSuspects = Math.max(0, parseInt(args["max-retests"]!, 10) || config.alerts?.max_suspects || 30);
+const toRetest = candidates.slice(0, maxSuspects);
+console.log(`${baselines.size} pages have enough history to compare. ${suspects.length} look worse ` +
+  `(${groups.length} sitewide ${groups.length === 1 ? "change" : "changes"}); re-testing ${toRetest.length} twice each.`);
+
+let unconfirmed = candidates.length - toRetest.length;
 let accepted = 0;
-await runPool(toRetest, async ({ index, first }) => {
+const confirmedList: Array<{ index: number; result: Detection; base: Baseline }> = [];
+await runPool(toRetest, async ({ index }) => {
   const row = rows[index];
   const base = baselines.get(keyOf(row))!;
   const job = { ...row, strategy: row.strategy as Strategy };
@@ -177,24 +212,87 @@ await runPool(toRetest, async ({ index, first }) => {
   const { detection: result, heldBack } = applyAccepted(playbook, best, confirmed);
   if (heldBack.length && !result.kinds.length) accepted++;
   // Save the fastest of the tests as today's result, so a fluke never becomes part of the baseline.
-  rows[index] = { ...best, retested: true, ...(result.kinds.length ? { alert: result.kinds } : {}) };
-  if (!result.kinds.length) {
-    if (!heldBack.length) unconfirmed++;
-    return;
-  }
-  alerts.push({
+  rows[index] = { ...best, reason: row.reason, retested: true };
+  if (result.kinds.length) confirmedList.push({ index, result, base });
+  else if (!heldBack.length) unconfirmed++;
+});
+
+const alerts: Alert[] = [];
+let watching = 0;
+const toAlert = (index: number, result: Detection, base: Baseline, extra: Partial<Alert> = {}): Alert => {
+  const row = rows[index];
+  return {
     site: row.site,
     url: row.url,
     template: templateKey(row.url),
     kinds: result.kinds,
     changes: result.changes,
-    causes: explainCauses(best, base, result),
+    causes: explainCauses(row, base, result),
     prevRunId: base.run_id,
-    playbook: playbookLines(playbook, best, result),
+    playbook: playbookLines(playbook, row, result),
+    ...extra,
+  };
+};
+
+// Sitewide: at least 2 of the retested pages must show the same change.
+const handled = new Set<number>();
+for (const g of groups) {
+  const reps = confirmedList.filter((c) => groupOf.get(c.index) === g && sharedKey(c.result, rows[c.index]) === g.key);
+  if (reps.length < 2) continue;
+  reps.forEach((c) => handled.add(c.index));
+  const { index, result, base } = reps[0];
+  const seenBefore = g.members.some((m) => watched.has(keyOf(rows[m])));
+  if (needsRecheck(result.kinds) && !seenBefore) {
+    for (const m of g.members) rows[m] = { ...rows[m], watch: result.kinds };
+    watching += g.members.length;
+    continue;
+  }
+  for (const m of g.members) rows[m] = { ...rows[m], alert: result.kinds };
+  alerts.push(toAlert(index, result, base, { pages: g.members.length, secondDay: seenBefore && needsRecheck(result.kinds) }));
+}
+
+// Single pages: only-slower changes wait for tomorrow's recheck unless they were already on the watch list.
+for (const { index, result, base } of confirmedList) {
+  if (handled.has(index)) continue;
+  const seenBefore = watched.has(keyOf(rows[index]));
+  if (needsRecheck(result.kinds) && !seenBefore) {
+    rows[index] = { ...rows[index], watch: result.kinds };
+    watching++;
+    continue;
+  }
+  rows[index] = { ...rows[index], alert: result.kinds };
+  alerts.push(toAlert(index, result, base, { secondDay: seenBefore && needsRecheck(result.kinds) }));
+}
+
+// Pages that worked before but now answer with an error (e.g. 404): broken, alert straight away.
+rows.forEach((row, index) => {
+  const status = errorStatus(row.error);
+  const base = baselines.get(keyOf(row)) ?? buildBaseline(history.get(keyOf(row)), rules);
+  const prev = lastSeen.get(keyOf(row));
+  if (!status || !base || (prev && errorStatus(prev.error))) return;
+  rows[index] = { ...row, alert: ["broken"] };
+  alerts.push({
+    site: row.site,
+    url: row.url,
+    template: templateKey(row.url),
+    kinds: ["broken"],
+    changes: [`Google could not load the page: the server answered with error ${status}` +
+      (row.reason === "test-page" ? "" : ", but it is still in the sitemap")],
+    causes: ["The page was removed or its address changed; remove it from the sitemap or add a redirect"],
+    prevRunId: base.run_id,
+    playbook: [],
   });
 });
 alerts.sort((a, b) => a.site.localeCompare(b.site) || a.url.localeCompare(b.url));
-console.log(`${alerts.length} confirmed, ${unconfirmed} not confirmed, ${accepted} held back as accepted limitations.`);
+console.log(`${alerts.length} alerts, ${watching} pages on the watch list for tomorrow, ${unconfirmed} not confirmed, ` +
+  `${accepted} held back as accepted limitations.`);
+
+// Draft fixes from Claude for the first few alerts (skipped without ANTHROPIC_API_KEY).
+for (const a of alerts.slice(0, config.ai?.max_alerts ?? 5)) {
+  const row = rows.find((r) => r.url === a.url && !r.error);
+  if (!row) continue;
+  a.draft = (await draftFix(a, row, { model: config.ai?.model })) ?? undefined;
+}
 
 // 4. Save results (committed back to the repo by the workflow).
 mkdirSync(RUNS_DIR, { recursive: true });
@@ -219,7 +317,8 @@ const message = buildMessage({
   sitemapErrors,
   runLink,
   thresholds: config.thresholds,
-  alertCount: alerts.length,
+  alertCount: alerts.reduce((n, a) => n + (a.pages ?? 1), 0),
+  watching,
   unconfirmed,
   accepted,
   monthMinutes: await minutesThisMonth(started, process.env.GITHUB_RUN_ID, Date.now() - started.getTime()),

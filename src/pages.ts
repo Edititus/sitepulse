@@ -9,7 +9,7 @@ import { createHash } from "node:crypto";
 
 export const USER_AGENT = "SitePulse/1.0 (GoElite web performance monitor)";
 
-export type Reason = "one-off" | "template-sample" | "rotation" | "full";
+export type Reason = "one-off" | "template-sample" | "rotation" | "full" | "watch" | "test-page";
 
 export interface Selected {
   url: string;

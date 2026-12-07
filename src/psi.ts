@@ -67,6 +67,8 @@ export interface PageSummary {
     lcp_breakdown: Record<string, number>; // e.g. timeToFirstByte, elementRenderDelay (ms)
     render_blocking: Array<{ url: string; wasted_ms: number | null }>;
     third_parties: Array<{ name: string; blocking_ms: number | null; bytes: number | null }>;
+    /** The element that moved most in the layout jump (CLS), and Google's guess at why. */
+    layout_shift?: { label: string | null; selector: string | null; score: number | null; cause: string | null } | null;
   };
   /** Every script the page loaded, by host. Used to spot new scripts. Absent on rows saved before Nov 2026. */
   scripts?: { hosts: string[]; count: number; bytes: number; frames?: string[] };
@@ -143,6 +145,10 @@ export function summarize(psi: Json): PageSummary {
     .filter((x) => x && typeof x === "object")
     .sort((a, b) => cost(b) - cost(a));
 
+  // Layout jumps: the element that moved the most (Lighthouse 13 "layout-shifts").
+  const shift = itemsOf(audits, "layout-shifts").find((i) => i?.node?.type === "node");
+  const shiftCause = (shift?.subItems?.items ?? []).map((x: Json) => x?.cause).find((c: unknown) => typeof c === "string") ?? null;
+
   const requests = itemsOf(audits, "network-requests");
   const scriptReqs = requests.filter((r) => r?.resourceType === "Script" && typeof r?.url === "string");
   const hosts = new Set<string>();
@@ -206,6 +212,14 @@ export function summarize(psi: Json): PageSummary {
         blocking_ms: ms(cost(i)),
         bytes: ms(i.transferSize),
       })),
+      layout_shift: shift
+        ? {
+            label: typeof shift.node.nodeLabel === "string" ? shift.node.nodeLabel.slice(0, 120) : null,
+            selector: typeof shift.node.selector === "string" ? shift.node.selector.slice(0, 200) : null,
+            score: num(shift.score) === null ? null : Math.round(shift.score * 1000) / 1000,
+            cause: shiftCause ? String(shiftCause).slice(0, 120) : null,
+          }
+        : null,
     },
     ...(scripts ? { scripts } : {}),
     lighthouse: lhr.lighthouseVersion ?? null,
@@ -219,6 +233,20 @@ const BLOCK_PAGE = /you[’']ve been blocked|blocked for security reasons|access
 export function isBlockPage(s: PageSummary): boolean {
   const el = s.hints.lcp_element;
   return BLOCK_PAGE.test(`${el?.label ?? ""} ${el?.snippet ?? ""}`);
+}
+
+// A "not found" page shown in place of the real one (the server may still answer 200).
+const NOT_FOUND = /(^|\W)404(\W|$)|page not found|page (could not|can['’]t|cannot) be found|not-found|error-page/i;
+
+export function looksBroken(s: { hints?: PageSummary["hints"] | null }): boolean {
+  const el = s.hints?.lcp_element;
+  return !!el && NOT_FOUND.test(`${el.label ?? ""} ${el.selector ?? ""}`);
+}
+
+/** Google could not load the page because the server answered with an error (e.g. "Status code: 404"). */
+export function errorStatus(error: string | null | undefined): number | null {
+  const m = /status code:?\s*(\d{3})/i.exec(error ?? "");
+  return m && Number(m[1]) >= 400 ? Number(m[1]) : null;
 }
 
 export interface TestResult {
@@ -249,7 +277,7 @@ export async function runTest(
       }
       let message = "";
       try {
-        message = String((await res.json())?.error?.message ?? "").slice(0, 200);
+        message = String((await res.json())?.error?.message ?? "").slice(0, 300);
       } catch {}
       lastError = `HTTP ${res.status}${message ? ": " + message : ""}`;
       if ([400, 403, 404].includes(res.status)) break; // bad URL, bad key, unreachable page

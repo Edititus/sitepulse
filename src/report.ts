@@ -14,6 +14,7 @@ export interface ResultRow extends Partial<PageSummary> {
   pass: boolean | null; // null when the test failed
   retested?: boolean; // tested twice because it looked worse; the faster result is kept
   alert?: string[]; // confirmed alert kinds, if any
+  watch?: string[]; // looked worse today; rechecked in the next run before any alert
 }
 
 /** Lab "pass" uses Google's "good" targets. INP needs real visitors, so it's not in the lab check. */
@@ -72,6 +73,7 @@ export interface MessageInput {
   alertCount?: number; // confirmed alerts (sent as a separate message)
   unconfirmed?: number; // looked worse once but the second test disagreed
   accepted?: number; // got worse only on numbers already accepted for that page
+  watching?: number; // looked slower today; rechecked tomorrow before any alert
   monthMinutes?: number | null; // GitHub Actions minutes used this month
 }
 
@@ -90,7 +92,9 @@ export function buildMessage(m: MessageInput): string {
   if (m.alertCount !== undefined) {
     lines.push(m.alertCount
       ? `⚠ ${plural(m.alertCount, "page got", "pages got")} worse since last check (see the alert message).`
-      : "No page went outside its normal range." + (m.unconfirmed ? ` (${m.unconfirmed} looked worse at first, but the retests were fine.)` : ""));
+      : (m.watching ? "No alerts today." : "No page went outside its normal range.") +
+        (m.unconfirmed ? ` (${m.unconfirmed} looked worse at first, but the retests were fine.)` : ""));
+    if (m.watching) lines.push(`Watching ${plural(m.watching, "page", "pages")} that looked slower today: rechecked tomorrow, alert only if still slower.`);
     if (m.accepted) lines.push(`${plural(m.accepted, "page", "pages")} got worse only on limitations already accepted (no alert sent).`);
   }
   lines.push("");

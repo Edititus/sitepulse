@@ -1,0 +1,128 @@
+{
+ "lighthouseVersion": "13.7.0",
+ "finalDisplayedUrl": "http://localhost:8765/page.html",
+ "audits": {
+  "cumulative-layout-shift": {
+   "numericValue": 0.04842940546868513
+  },
+  "layout-shifts": {
+   "id": "layout-shifts",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "displayValue": "1 layout shift found",
+   "metricSavings": {
+    "CLS": 0.048
+   },
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "subItemsHeading": {
+       "key": "extra"
+      },
+      "label": "Element"
+     },
+     {
+      "key": "score",
+      "valueType": "numeric",
+      "subItemsHeading": {
+       "key": "cause",
+       "valueType": "text"
+      },
+      "granularity": 0.001,
+      "label": "Layout shift score"
+     }
+    ],
+    "items": [
+     {
+      "node": {
+       "type": "node",
+       "lhId": "page-0-P",
+       "path": "1,HTML,1,BODY,2,P",
+       "selector": "body > p.lead",
+       "boundingRect": {
+        "top": 396,
+        "bottom": 432,
+        "left": 8,
+        "right": 404,
+        "width": 396,
+        "height": 36
+       },
+       "snippet": "<p class=\"lead\">",
+       "nodeLabel": "Some paragraph text that will move down when the banner appears late on the pag…"
+      },
+      "score": 0.04842940546868513
+     }
+    ]
+   },
+   "guidanceLevel": 2
+  },
+  "cls-culprits-insight": {
+   "id": "cls-culprits-insight",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "metricSavings": {
+    "CLS": 0
+   },
+   "details": {
+    "type": "list",
+    "items": [
+     {
+      "type": "table",
+      "headings": [
+       {
+        "key": "node",
+        "valueType": "node",
+        "subItemsHeading": {
+         "key": "extra"
+        },
+        "label": "Element"
+       },
+       {
+        "key": "score",
+        "valueType": "numeric",
+        "subItemsHeading": {
+         "key": "cause",
+         "valueType": "text"
+        },
+        "granularity": 0.001,
+        "label": "Layout shift score"
+       }
+      ],
+      "items": [
+       {
+        "node": {
+         "type": "text",
+         "value": "Total"
+        },
+        "score": 0.04842940546868513
+       },
+       {
+        "node": {
+         "type": "node",
+         "lhId": "page-0-P",
+         "path": "1,HTML,1,BODY,2,P",
+         "selector": "body > p.lead",
+         "boundingRect": {
+          "top": 396,
+          "bottom": 432,
+          "left": 8,
+          "right": 404,
+          "width": 396,
+          "height": 36
+         },
+         "snippet": "<p class=\"lead\">",
+         "nodeLabel": "Some paragraph text that will move down when the banner appears late on the pag…"
+        },
+        "score": 0.04842940546868513
+       }
+      ]
+     }
+    ]
+   },
+   "guidanceLevel": 3
+  }
+ }
+}

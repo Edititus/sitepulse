@@ -10,14 +10,17 @@
 //   - also: layout jumps up by 0.05+, a script or embed from a new source, or a page that
 //     passed every recent test now failing
 //   - every suspect is tested twice more, and only alerts if all three tests agree
+//   - a page that only got slower is rechecked the next day and alerts only if still slow
+//     (Google's test has bad days); new scripts and broken pages alert straight away
+//   - the same change on many pages of one site becomes one sitewide alert
 // Results over 60 s are treated as "needs a look", not as alerts.
 
 import type { Thresholds } from "./config.ts";
 import { templateKey } from "./pages.ts";
 import type { ResultRow } from "./report.ts";
-import { isBlockPage, type PageSummary } from "./psi.ts";
+import { isBlockPage, looksBroken, type PageSummary } from "./psi.ts";
 
-export type AlertKind = "slower" | "new-script" | "now-failing";
+export type AlertKind = "slower" | "new-script" | "now-failing" | "broken";
 
 export const SUSPICIOUS_LCP_MS = 60_000;
 
@@ -33,6 +36,8 @@ export interface AlertRules {
   cls_min_increase: number;
   min_history: number; // earlier results needed before a page can alert
   history_size: number; // how many earlier results form the baseline
+  sitewide_min: number; // pages on one site sharing the same change = one sitewide alert
+  watch_max: number; // pages carried over for the next-day recheck
 }
 
 export const DEFAULT_RULES: AlertRules = {
@@ -47,6 +52,8 @@ export const DEFAULT_RULES: AlertRules = {
   cls_min_increase: 0.05,
   min_history: 2,
   history_size: 5,
+  sitewide_min: 5,
+  watch_max: 20,
 };
 
 export type Metric = "lcp" | "tbt" | "cls";
@@ -69,6 +76,9 @@ export interface Alert {
   causes: string[];
   prevRunId: string;
   playbook?: string[]; // "Similar past fix" / "Don't retry" / "Known issue" lines
+  pages?: number; // sitewide alert: how many pages share this change
+  secondDay?: boolean; // also looked worse in yesterday's run
+  draft?: string; // AI-written diagnosis and draft fix, for a person to review
 }
 
 const secs = (msv: number) => `${(msv / 1000).toFixed(1)} s`;
@@ -100,8 +110,9 @@ function maxOf(values: Array<number | null | undefined>): number | null {
 
 export function buildBaseline(prevs: ResultRow[] | undefined, rules: AlertRules = DEFAULT_RULES): Baseline | undefined {
   // Results saved before block-page detection existed are filtered here too.
+  // Results put on the next-day watch list are left out until they are confirmed.
   const usable = (prevs ?? [])
-    .filter((r) => !r.error && r.lab && r.hints && !isSuspicious(r) && !isBlockPage(r as PageSummary))
+    .filter((r) => !r.error && r.lab && r.hints && !r.watch && !isSuspicious(r) && !isBlockPage(r as PageSummary))
     .slice(-rules.history_size);
   if (usable.length < rules.min_history) return undefined;
   const last = usable[usable.length - 1];
@@ -147,6 +158,14 @@ export function detect(now: ResultRow, base: Baseline | undefined, t: Thresholds
   if (!base || now.error || !now.lab || !base.lab) return out;
   const a = base.lab;
   const b = now.lab;
+
+  // A "not found" page in place of the real one: say so, and skip the speed comparison.
+  if (looksBroken(now) && !looksBroken(base)) {
+    const label = now.hints?.lcp_element?.label;
+    out.kinds.push("broken");
+    out.changes.push(`Page now shows a "not found" page${label ? ` (main text: "${label.slice(0, 40)}")` : ""}, but it is still in the sitemap`);
+    return out;
+  }
 
   if (!isSuspicious(now)) {
     const slower: string[] = [];
@@ -211,10 +230,12 @@ export function confirm(all: Detection[], report: Detection): Detection {
   const newHosts = all[0].newHosts.filter((h) => all.every((d) => d.newHosts.includes(h)));
   const metrics = all[0].metrics.filter((m) => all.every((d) => d.metrics.includes(m)));
   const isNew = (c: string) => c.startsWith("New script") || c.startsWith("New embed");
+  const isBroken = (c: string) => c.startsWith("Page now shows");
   const changes = report.changes.filter((c) =>
     (isNew(c) && kinds.includes("new-script")) ||
+    (isBroken(c) && kinds.includes("broken")) ||
     (c.startsWith("Passed Google") && kinds.includes("now-failing")) ||
-    (!isNew(c) && !c.startsWith("Passed Google") && kinds.includes("slower")),
+    (!isNew(c) && !isBroken(c) && !c.startsWith("Passed Google") && kinds.includes("slower")),
   );
   return { kinds, changes, newHosts, metrics };
 }
@@ -242,7 +263,14 @@ function shortUrl(u: string): string {
 export function explainCauses(now: ResultRow, prev: ResultRow | undefined, d: Detection): string[] {
   const causes: string[] = [];
   const h = now.hints;
+  if (d.kinds.includes("broken")) return ["The page was removed or its address changed; remove it from the sitemap or add a redirect"];
   if (d.newHosts.length) causes.push(`Something new is loading from ${d.newHosts.slice(0, 2).join(" and ")}`);
+
+  const shift = h?.layout_shift;
+  if (d.metrics.includes("cls") && shift?.selector) {
+    causes.push(`Element that moves the most: "${(shift.label ?? shift.selector).slice(0, 50)}" (${shift.selector.slice(-60)})` +
+      (shift.cause ? `, likely because of: ${shift.cause}` : ""));
+  }
 
   const nowEl = h?.lcp_element;
   const prevEl = prev?.hints?.lcp_element;
@@ -251,7 +279,8 @@ export function explainCauses(now: ResultRow, prev: ResultRow | undefined, d: De
   }
 
   // Loading-phase causes only make sense when the page actually got slower or started failing.
-  const slowed = d.kinds.includes("slower") || d.kinds.includes("now-failing");
+  // (A layout jump alone has nothing to do with how long the main content takes.)
+  const slowed = d.metrics.includes("lcp") || ((d.kinds.includes("slower") || d.kinds.includes("now-failing")) && !d.metrics.includes("cls"));
   const phases = slowed ? h?.lcp_breakdown ?? {} : {};
   const prevPhases = prev?.hints?.lcp_breakdown ?? {};
   const names = Object.keys(phases).filter((p) => PHASES[p]);
@@ -287,11 +316,12 @@ export function buildAlertMessage(alerts: Alert[], dateLabel: string, runDates: 
   if (!alerts.length) return null;
   const groups = new Map<string, Alert[]>();
   for (const a of alerts) {
-    const k = `${a.site} ${a.template}`;
+    const k = a.pages ? `${a.site} sitewide ${a.url}` : `${a.site} ${a.template}`;
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k)!.push(a);
   }
-  const lines = [`SitePulse alert: ${alerts.length} ${alerts.length === 1 ? "page got" : "pages got"} worse (${dateLabel}, confirmed by 3 tests)`];
+  const total = alerts.reduce((n, a) => n + (a.pages ?? 1), 0);
+  const lines = [`SitePulse alert: ${total} ${total === 1 ? "page got" : "pages got"} worse (${dateLabel}, confirmed by 3 tests)`];
   let n = 0;
   for (const [, items] of groups) {
     if (n >= max) break;
@@ -299,12 +329,17 @@ export function buildAlertMessage(alerts: Alert[], dateLabel: string, runDates: 
     const first = items[0];
     const path = new URL(first.url).pathname;
     lines.push("");
-    lines.push(items.length > 1
-      ? `${n}. ${first.site} template ${first.template}: ${items.length} pages (e.g. ${path})`
-      : `${n}. ${first.site} ${path}`);
+    lines.push(first.pages
+      ? `${n}. ${first.site} sitewide: the same change on ${first.pages} pages (e.g. ${path})`
+      : items.length > 1
+        ? `${n}. ${first.site} template ${first.template}: ${items.length} pages (e.g. ${path})`
+        : `${n}. ${first.site} ${path}`);
+    if (first.pages) lines.push("   Something shared by these pages (header, footer, banner or pop-up) is the likely source.");
     for (const c of first.changes) lines.push(`   ${c}`);
+    if (first.secondDay) lines.push("   Also worse in yesterday's run, so this is not a one-day blip.");
     for (const c of first.causes) lines.push(`   Likely cause: ${c}`);
     for (const p of first.playbook ?? []) lines.push(`   ${p}`);
+    if (first.draft) lines.push(`   Draft fix (written by Claude, check before using): ${first.draft}`);
     lines.push(`   Compared with: its usual result (last tests up to ${runDates[first.prevRunId] ?? first.prevRunId})`);
   }
   if (groups.size > max) lines.push("", `+${groups.size - max} more in today's results file.`);

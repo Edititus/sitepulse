@@ -10,6 +10,7 @@ export interface Site {
   url: string;
   sitemap: string;
   exclude: string[]; // regexes matched against the URL path, e.g. "^/zh(/|$)"
+  test_urls?: string[]; // extra pages tested every day even if not in the sitemap (e.g. hidden test pages)
 }
 
 export interface Thresholds {
@@ -32,6 +33,13 @@ export interface AlertSettings {
   min_history?: number;
   history_size?: number;
   max_suspects?: number; // pages re-tested per run (2 extra tests each)
+  sitewide_min?: number; // pages on one site with the same change = one sitewide alert
+  watch_max?: number; // pages carried to tomorrow's run for the next-day recheck
+}
+
+export interface AiSettings {
+  model?: string; // Claude model used for the draft fix
+  max_alerts?: number; // draft fixes per run
 }
 
 export interface Config {
@@ -43,6 +51,7 @@ export interface Config {
   template_min_pages: number;
   thresholds: Thresholds;
   alerts?: AlertSettings;
+  ai?: AiSettings;
   sites: Site[];
 }
 
