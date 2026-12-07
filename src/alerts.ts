@@ -264,7 +264,16 @@ export function explainCauses(now: ResultRow, prev: ResultRow | undefined, d: De
   const causes: string[] = [];
   const h = now.hints;
   if (d.kinds.includes("broken")) return ["The page was removed or its address changed; remove it from the sitemap or add a redirect"];
-  if (d.newHosts.length) causes.push(`Something new is loading from ${d.newHosts.slice(0, 2).join(" and ")}`);
+  if (d.newHosts.length) {
+    // An embed (video, calendar, chat) brings helper scripts with it, so name the embed first.
+    const frames = new Set(now.scripts?.frames ?? []);
+    const hosts = [...d.newHosts].sort((x, y) => Number(frames.has(y)) - Number(frames.has(x)));
+    const embed = frames.has(hosts[0]);
+    const rest = hosts.length - 1;
+    causes.push(embed
+      ? `Something new is embedded from ${hosts[0]}${rest ? ` (plus ${rest} helper ${rest === 1 ? "source" : "sources"} it loads)` : ""}`
+      : `Something new is loading from ${hosts.slice(0, 2).join(" and ")}`);
+  }
 
   const shift = h?.layout_shift;
   if (d.metrics.includes("cls") && shift?.selector) {

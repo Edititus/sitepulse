@@ -136,3 +136,11 @@ test("draft fix: skipped without a key, sends only page facts, survives errors",
   const denied = (async () => new Response("{}", { status: 401 })) as typeof fetch;
   assert.equal(await draftFix(a, row(), { apiKey: "k", fetcher: denied }), null);
 });
+
+test("a new embed is named before the helper scripts it brings", () => {
+  const now = { ...row(), scripts: { hosts: ["static.doubleclick.net", "www.google.com", "www.youtube.com"], count: 3, bytes: 1, frames: ["www.youtube.com"] } } as ResultRow;
+  const causes = explainCauses(now, row(), D({ kinds: ["new-script"], newHosts: ["static.doubleclick.net", "www.google.com", "www.youtube.com"] }));
+  assert.equal(causes[0], "Something new is embedded from www.youtube.com (plus 2 helper sources it loads)");
+  const plain = explainCauses(row(), row(), D({ kinds: ["new-script"], newHosts: ["a.com", "b.com"] }));
+  assert.equal(plain[0], "Something new is loading from a.com and b.com");
+});
