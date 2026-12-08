@@ -69,6 +69,7 @@ test("summary card: headline numbers first, a line per site, a results button", 
   assert.match(s, /Could not be tested:\*\* GE \/b/);
   assert.match(s, /about 323 of 2,000 free/);
   assert.match(s, /"url":"https:\/\/github.com\/x\/actions\/runs\/1"/);
+  assert.match(s, /"content":"Open the run on GitHub"/);
 });
 
 test("a refused card falls back to plain text", async () => {

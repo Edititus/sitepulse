@@ -151,7 +151,7 @@ export function summaryCard(m: MessageInput): Card {
   if (typeof m.monthMinutes === "number") foot.push(`GitHub minutes this month: about ${m.monthMinutes} of 2,000 free`);
   elements.push(note(foot.join(" · ")));
   if (m.runLink) {
-    elements.push({ tag: "action", actions: [{ tag: "button", text: { tag: "plain_text", content: "Full results" }, url: m.runLink, type: "default" }] });
+    elements.push({ tag: "action", actions: [{ tag: "button", text: { tag: "plain_text", content: "Open the run on GitHub" }, url: m.runLink, type: "default" }] });
   }
   return card(`SitePulse daily check · ${m.dateLabel}`, m.alertCount ? "orange" : "blue", elements);
 }
