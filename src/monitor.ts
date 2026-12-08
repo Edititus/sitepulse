@@ -29,7 +29,7 @@ import { buildWeekly, latestIncludingErrors } from "./weekly.ts";
 import { minutesThisMonth } from "./github.ts";
 import { applyAccepted, loadPlaybook, playbookLines } from "./playbook.ts";
 import { latestAny, needsRecheck, sharedGroups, sharedKey, watchList, type SharedGroup } from "./triage.ts";
-import { draftFix } from "./ai.ts";
+import { PROVIDER_NAMES, chooseAi, draftFix } from "./ai.ts";
 
 const { values: args } = parseArgs({
   options: {
@@ -287,11 +287,13 @@ alerts.sort((a, b) => a.site.localeCompare(b.site) || a.url.localeCompare(b.url)
 console.log(`${alerts.length} alerts, ${watching} pages on the watch list for tomorrow, ${unconfirmed} not confirmed, ` +
   `${accepted} held back as accepted limitations.`);
 
-// Draft fixes from Claude for the first few alerts (skipped without ANTHROPIC_API_KEY).
-for (const a of alerts.slice(0, config.ai?.max_alerts ?? 5)) {
+// AI draft fixes for the first few alerts (OpenAI or Claude, whichever key is set; skipped with neither).
+const ai = chooseAi(config.ai);
+for (const a of ai ? alerts.slice(0, config.ai?.max_alerts ?? 5) : []) {
   const row = rows.find((r) => r.url === a.url && !r.error);
   if (!row) continue;
-  a.draft = (await draftFix(a, row, { model: config.ai?.model })) ?? undefined;
+  const draft = await draftFix(a, row, ai);
+  if (draft) (a.draft = draft), (a.draftBy = PROVIDER_NAMES[ai!.provider]);
 }
 
 // 4. Save results (committed back to the repo by the workflow).

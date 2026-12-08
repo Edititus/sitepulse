@@ -38,7 +38,9 @@ export interface AlertSettings {
 }
 
 export interface AiSettings {
-  model?: string; // Claude model used for the draft fix
+  provider?: string; // "auto" (whichever key is set), "openai" or "anthropic"
+  openai_model?: string;
+  anthropic_model?: string;
   max_alerts?: number; // draft fixes per run
 }
 

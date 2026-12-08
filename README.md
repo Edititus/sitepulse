@@ -14,7 +14,7 @@ Every morning, when the daily schedule is switched on (repository variable `SITE
 
 6. Matches each alert to `playbook.json`, the fixes that worked on GoElite sites this fall. The alert names the closest past fix, what worked and what to watch out for, warns against things that were tried and failed, and flags known unfixed issues. Add new fixes to the file as you make them; no code change needed.
 
-7. Asks Claude for a short diagnosis and a draft fix for each alert (up to 5 a run), using the alert, the page details and the playbook match. The draft is added to the alert for a person to review. Only public page information is sent. Needs the `ANTHROPIC_API_KEY` secret; without it this step is skipped. The model is set in `sites.json` under `ai`.
+7. Asks an AI model for a short diagnosis and a draft fix for each alert (up to 5 a run), using the alert, the page details and the playbook match. The draft is added to the alert for a person to review. Only public page information is sent. Uses OpenAI when the `OPENAI_API_KEY` secret is set, otherwise Claude with `ANTHROPIC_API_KEY`; with neither, this step is skipped. The choice and models are set in `sites.json` under `ai` (`provider`: `auto`, `openai` or `anthropic`).
 
 SitePulse only reads public pages. It never changes a website.
 
@@ -37,7 +37,8 @@ GitHub → **Actions** → **SitePulse daily check** → **Run workflow**, then 
 
 - `PAGESPEED_API_KEY`: Google API key restricted to PageSpeed Insights and Chrome UX Report
 - `LARK_WEBHOOK_URL`: webhook of the SitePulse Lark bot (keyword: `SitePulse`)
-- `ANTHROPIC_API_KEY` (optional): Claude API key for the draft fixes
+- `OPENAI_API_KEY` (optional): OpenAI API key for the draft fixes
+- `ANTHROPIC_API_KEY` (optional): Claude API key, used for the draft fixes when no OpenAI key is set
 
 Never put any of these values in a file in this repository.
 

@@ -30,7 +30,9 @@
     "watch_max": 20
   },
   "ai": {
-    "model": "claude-sonnet-5-5",
+    "provider": "auto",
+    "openai_model": "gpt-6.2-sol",
+    "anthropic_model": "claude-sonnet-5-5",
     "max_alerts": 5
   },
   "sites": [

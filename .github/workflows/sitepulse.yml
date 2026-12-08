@@ -55,7 +55,8 @@ jobs:
         env:
           PAGESPEED_API_KEY: ${{ secrets.PAGESPEED_API_KEY }}
           LARK_WEBHOOK_URL: ${{ secrets.LARK_WEBHOOK_URL }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }} # optional: draft fixes in alerts
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }} # optional: AI draft fixes in alerts
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }} # optional: used if no OpenAI key is set
           GITHUB_TOKEN: ${{ github.token }}
         run: >
           node src/monitor.ts

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { buildAlertMessage, buildBaseline, detect, explainCauses, type Alert, type Detection } from "../src/alerts.ts";
 import { errorStatus, looksBroken, summarize } from "../src/psi.ts";
 import { latestAny, needsRecheck, sharedGroups, sharedKey, watchList } from "../src/triage.ts";
-import { buildPrompt, draftFix } from "../src/ai.ts";
+import { buildPrompt, chooseAi, draftFix, openaiText } from "../src/ai.ts";
 import { buildMessage, type ResultRow } from "../src/report.ts";
 
 const t = { lcp_ms: 2500, cls: 0.1, tbt_ms: 200, inp_ms: 200 };
@@ -92,13 +92,13 @@ test("alert message: sitewide line, second-day note and draft fix", () => {
   const a: Alert = {
     site: "DOG", url: "https://cptdog.com/opt", template: "/opt", kinds: ["slower"],
     changes: ["Layout jumping (CLS): usually 0.012, never above 0.03 in its last 5 tests, now 0.154"],
-    causes: [], prevRunId: "2026-12-01_0417", pages: 68, secondDay: true, draft: "Why: x | Fix: y | Check: z",
+    causes: [], prevRunId: "2026-12-01_0417", pages: 68, secondDay: true, draft: "Why: x | Fix: y | Check: z", draftBy: "OpenAI",
   };
   const msg = buildAlertMessage([a], "6 Dec 2026", {})!;
   assert.match(msg, /^SitePulse alert: 68 pages got worse/);
   assert.match(msg, /DOG sitewide: the same change on 68 pages \(e\.g\. \/opt\)/);
   assert.match(msg, /not a one-day blip/);
-  assert.match(msg, /Draft fix \(written by Claude, check before using\): Why: x/);
+  assert.match(msg, /Draft fix \(written by OpenAI, check before using\): Why: x/);
 });
 
 test("summary mentions the watch list", () => {
@@ -110,31 +110,64 @@ test("summary mentions the watch list", () => {
   assert.match(msg, /Watching 3 pages that looked slower today/);
 });
 
+test("AI choice: whichever key is set, OpenAI first, or the one named", () => {
+  assert.equal(chooseAi({}, {}), null, "no key: step skipped");
+  assert.deepEqual(chooseAi({}, { OPENAI_API_KEY: "o" }), { provider: "openai", apiKey: "o", model: "gpt-6.2-sol" });
+  assert.equal(chooseAi({}, { ANTHROPIC_API_KEY: "a" })?.provider, "anthropic");
+  assert.equal(chooseAi({}, { OPENAI_API_KEY: "o", ANTHROPIC_API_KEY: "a" })?.provider, "openai");
+  assert.equal(chooseAi({ provider: "anthropic" }, { OPENAI_API_KEY: "o", ANTHROPIC_API_KEY: "a" })?.provider, "anthropic");
+  assert.equal(chooseAi({ provider: "anthropic" }, { OPENAI_API_KEY: "o" }), null, "named provider without its key: skipped");
+  assert.equal(chooseAi({ openai_model: "m" }, { OPENAI_API_KEY: "o" })?.model, "m");
+});
+
 test("draft fix: skipped without a key, sends only page facts, survives errors", async () => {
   const a: Alert = { site: "DOG", url: "https://cptdog.com/opt", template: "/opt", kinds: ["slower"], changes: ["Main content shows: usually 4.0 s"], causes: ["late image"], prevRunId: "x", playbook: ["Similar past fix: preload"] };
-  assert.equal(await draftFix(a, row(), { apiKey: "" }), null);
+  assert.equal(await draftFix(a, row(), null), null);
   const prompt = buildPrompt(a, row());
   assert.match(prompt, /Similar past fix: preload/);
   assert.match(prompt, /Never suggest removing marketing trackers/);
 
-  const calls: any[] = [];
-  const ok = (async (_u: string, init: any) => {
-    calls.push({ headers: init.headers, body: JSON.parse(init.body) });
+  // OpenAI (Responses API)
+  const oc: any[] = [];
+  const openaiOk = (async (u: string, init: any) => {
+    oc.push({ url: u, headers: init.headers, body: JSON.parse(init.body) });
+    return new Response(JSON.stringify({ output: [{ type: "message", role: "assistant", content: [{ type: "output_text", text: "Why: a\nFix: b\nCheck: c" }] }] }), { status: 200 });
+  }) as typeof fetch;
+  const openai = { provider: "openai" as const, apiKey: "ok", model: "m1" };
+  assert.equal(await draftFix(a, row(), openai, { fetcher: openaiOk }), "Why: a | Fix: b | Check: c");
+  assert.equal(oc[0].url, "https://api.openai.com/v1/responses");
+  assert.equal(oc[0].headers.Authorization, "Bearer ok");
+  assert.equal(oc[0].body.model, "m1");
+  assert.equal(typeof oc[0].body.input, "string");
+  assert.equal(openaiText({ output_text: "x" }), "x");
+  let n1 = 0;
+  const tokenFieldRefused = (async (_u: string, init: any) => {
+    n1++;
+    const b = JSON.parse(init.body);
+    return b.max_output_tokens ? new Response("{}", { status: 400 }) : new Response(JSON.stringify({ output_text: "Fix: z" }), { status: 200 });
+  }) as typeof fetch;
+  assert.equal(await draftFix(a, row(), openai, { fetcher: tokenFieldRefused }), "Fix: z");
+  assert.equal(n1, 2, "retries once without the token limit");
+
+  // Claude (Messages API)
+  const cc: any[] = [];
+  const claudeOk = (async (_u: string, init: any) => {
+    cc.push({ headers: init.headers, body: JSON.parse(init.body) });
     return new Response(JSON.stringify({ content: [{ type: "text", text: "Why: a\nFix: b\nCheck: c" }] }), { status: 200 });
   }) as typeof fetch;
-  assert.equal(await draftFix(a, row(), { apiKey: "k", model: "m", fetcher: ok }), "Why: a | Fix: b | Check: c");
-  assert.equal(calls[0].body.model, "m");
-  assert.equal(calls[0].headers["x-api-key"], "k");
-
+  const claude = { provider: "anthropic" as const, apiKey: "k", model: "m" };
+  assert.equal(await draftFix(a, row(), claude, { fetcher: claudeOk }), "Why: a | Fix: b | Check: c");
+  assert.equal(cc[0].body.model, "m");
+  assert.equal(cc[0].headers["x-api-key"], "k");
   let n = 0;
   const firstRefused = (async () => new Response("{}", { status: n++ === 0 ? 400 : 200 })) as typeof fetch;
-  assert.equal(await draftFix(a, row(), { apiKey: "k", fetcher: firstRefused }), null, "empty answer: no draft");
+  assert.equal(await draftFix(a, row(), claude, { fetcher: firstRefused }), null, "empty answer: no draft");
   assert.equal(n, 2, "tries the other API version once");
 
   const down = (async () => { throw new Error("offline"); }) as typeof fetch;
-  assert.equal(await draftFix(a, row(), { apiKey: "k", fetcher: down }), null);
+  assert.equal(await draftFix(a, row(), openai, { fetcher: down }), null);
   const denied = (async () => new Response("{}", { status: 401 })) as typeof fetch;
-  assert.equal(await draftFix(a, row(), { apiKey: "k", fetcher: denied }), null);
+  assert.equal(await draftFix(a, row(), openai, { fetcher: denied }), null);
 });
 
 test("a new embed is named before the helper scripts it brings", () => {

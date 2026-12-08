@@ -79,6 +79,7 @@ export interface Alert {
   pages?: number; // sitewide alert: how many pages share this change
   secondDay?: boolean; // also looked worse in yesterday's run
   draft?: string; // AI-written diagnosis and draft fix, for a person to review
+  draftBy?: string; // which AI wrote it, e.g. "OpenAI" or "Claude"
 }
 
 const secs = (msv: number) => `${(msv / 1000).toFixed(1)} s`;
@@ -348,7 +349,7 @@ export function buildAlertMessage(alerts: Alert[], dateLabel: string, runDates: 
     if (first.secondDay) lines.push("   Also worse in yesterday's run, so this is not a one-day blip.");
     for (const c of first.causes) lines.push(`   Likely cause: ${c}`);
     for (const p of first.playbook ?? []) lines.push(`   ${p}`);
-    if (first.draft) lines.push(`   Draft fix (written by Claude, check before using): ${first.draft}`);
+    if (first.draft) lines.push(`   Draft fix (written by ${first.draftBy ?? "AI"}, check before using): ${first.draft}`);
     lines.push(`   Compared with: its usual result (last tests up to ${runDates[first.prevRunId] ?? first.prevRunId})`);
   }
   if (groups.size > max) lines.push("", `+${groups.size - max} more in today's results file.`);
