@@ -1,0 +1,29 @@
+SitePulse daily check: 8 Dec 2026 (mobile, lab test)
+Tested 6 pages on 1 site in 2 min.
+Pass = LCP ≤ 2.5 s, CLS ≤ 0.1, TBT ≤ 200 ms.
+⚠ 1 page got worse since last check (see the alert message).
+
+GE: 6 tested · 17% pass · median score 64 · median LCP 3.1 s
+
+Slowest pages (time until main content shows):
+1. GE /: 5.2 s (score 40)
+2. GE /universities/goldey-beacom-college/rating: 3.5 s (score 59)
+3. GE /universities/monroe-university/rating-form: 3.2 s (score 69)
+4. GE /dev-site-test: 3.0 s (score 56)
+5. GE /universities/university-of-the-potomac/rating-form: 3.0 s (score 79)
+
+GitHub minutes used this month: about 323 of 2,000 free.
+
+Full results: https://github.com/Edititus/sitepulse/actions/runs/48052029634
+
+----
+
+SitePulse alert: 1 page got worse (8 Dec 2026, confirmed by 3 tests)
+
+1. GE /dev-site-test
+   New script source: f.vimeocdn.com
+   New embed (calendar, video, chat…): player.vimeo.com
+   Likely cause: Something new is embedded from player.vimeo.com (plus 1 helper source it loads)
+   Known issue: Orphaned blog-meeting pop-up still loads on every page (no button opens it).
+   Draft fix (written by OpenAI, check before using): Why: The new Vimeo embed adds work on page load, but the lab report points to HubSpot’s hsappstatic.net scripts as the biggest source of blocking. | Fix: On this page, replace the Vimeo embed with a poster and Play button that inserts the Vimeo iframe only when clicked. | Check: Rerun the same mobile PageSpeed test and compare Total Blocking Time with 3,621 ms; confirm Vimeo requests start only after Play is clicked. If blocking stays high, check whether the hsappstatic.net requests come from the known unused meeting pop-up.
+   Compared with: its usual result (last tests up to 7 Dec)
