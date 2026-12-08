@@ -34,12 +34,13 @@
       "id": "youtube-embed",
       "title": "Video embed loading on page open",
       "past": "D1CU homepage, Oct",
-      "fix": "Add loading=\"lazy\" to the YouTube iframe so it loads when someone scrolls to it",
+      "fix": "Add loading=\"lazy\" to the video iframe (YouTube or Vimeo) so it loads when someone scrolls to it",
       "result": "Part of the combined D1CU Oct 2 result",
       "signals": {
         "new_hosts_any": [
           "youtube.com",
-          "youtube-nocookie.com"
+          "youtube-nocookie.com",
+          "player.vimeo.com"
         ]
       }
     },

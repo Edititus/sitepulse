@@ -18,7 +18,8 @@ import { parseArgs } from "node:util";
 import { loadConfig, type Strategy } from "./config.ts";
 import { applyExcludes, dayNumberUtc, fetchSitemapUrls, selectPages, type Selected } from "./pages.ts";
 import { RateLimiter, errorStatus, runTest } from "./psi.ts";
-import { sendText } from "./lark.ts";
+import { sendCard, sendText } from "./lark.ts";
+import { alertCard, summaryCard } from "./cards.ts";
 import { buildMessage, passes, type ResultRow } from "./report.ts";
 import { keyOf, recentByPage, runFiles } from "./history.ts";
 import {
@@ -310,7 +311,7 @@ const runIdDate = (id: string) => {
 const runDates = Object.fromEntries(alerts.map((a) => [a.prevRunId, runIdDate(a.prevRunId)]));
 
 const minutes = Math.max(1, Math.round((Date.now() - started.getTime()) / 60_000));
-const message = buildMessage({
+const messageInput = {
   dateLabel,
   strategy: strategies.join("+"),
   minutes,
@@ -324,7 +325,8 @@ const message = buildMessage({
   unconfirmed,
   accepted,
   monthMinutes: await minutesThisMonth(started, process.env.GITHUB_RUN_ID, Date.now() - started.getTime()),
-});
+};
+const message = buildMessage(messageInput);
 const alertMessage = buildAlertMessage(alerts, dateLabel, runDates);
 const isMondayInLagos = lagosDate(started, { weekday: "long" }) === "Monday";
 const sendWeekly = args.weekly === "true" || (args.weekly === "auto" && isMondayInLagos && !limit && !wanted.length);
@@ -341,8 +343,8 @@ console.log("\n" + report);
 
 // 5. Tell Lark: the summary, then alerts (if any), then the weekly list (Mondays).
 if (notify && webhook) {
-  await sendText(webhook, message);
-  if (alertMessage) await sendText(webhook, alertMessage);
+  await sendCard(webhook, summaryCard(messageInput), message);
+  if (alertMessage) await sendCard(webhook, alertCard(alerts, dateLabel, runDates), alertMessage);
   if (weeklyMessage) await sendText(webhook, weeklyMessage);
   console.log(`Sent ${1 + (alertMessage ? 1 : 0) + (weeklyMessage ? 1 : 0)} message(s) to Lark.`);
 }
