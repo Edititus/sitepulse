@@ -150,8 +150,9 @@ export function summaryCard(m: MessageInput): Card {
   const foot = [`Pass = LCP ≤ ${m.thresholds.lcp_ms / 1000} s, CLS ≤ ${m.thresholds.cls}, TBT ≤ ${m.thresholds.tbt_ms} ms`];
   if (typeof m.monthMinutes === "number") foot.push(`GitHub minutes this month: about ${m.monthMinutes} of 2,000 free`);
   elements.push(note(foot.join(" · ")));
-  if (m.runLink) {
-    elements.push({ tag: "action", actions: [{ tag: "button", text: { tag: "plain_text", content: "Open the run on GitHub" }, url: m.runLink, type: "default" }] });
-  }
+  const buttons: unknown[] = [];
+  if (m.dashboardUrl) buttons.push({ tag: "button", text: { tag: "plain_text", content: "View all pages" }, url: m.dashboardUrl, type: "primary" });
+  if (m.runLink) buttons.push({ tag: "button", text: { tag: "plain_text", content: "Open the run on GitHub" }, url: m.runLink, type: "default" });
+  if (buttons.length) elements.push({ tag: "action", actions: buttons });
   return card(`SitePulse daily check · ${m.dateLabel}`, m.alertCount ? "orange" : "blue", elements);
 }

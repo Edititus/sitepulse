@@ -69,6 +69,7 @@ export interface MessageInput {
   siteCodes: string[];
   sitemapErrors: Record<string, string>;
   runLink: string | null;
+  dashboardUrl?: string | null; // every page's results and history
   thresholds: Thresholds;
   alertCount?: number; // confirmed alerts (sent as a separate message)
   unconfirmed?: number; // looked worse once but the second test disagreed
@@ -135,9 +136,8 @@ export function buildMessage(m: MessageInput): string {
     lines.push("");
     lines.push(`GitHub minutes used this month: about ${m.monthMinutes} of 2,000 free.`);
   }
-  if (m.runLink) {
-    lines.push("");
-    lines.push(`Full results: ${m.runLink}`);
-  }
+  if (m.dashboardUrl || m.runLink) lines.push("");
+  if (m.dashboardUrl) lines.push(`All pages: ${m.dashboardUrl}`);
+  if (m.runLink) lines.push(`Full results: ${m.runLink}`);
   return lines.join("\n");
 }

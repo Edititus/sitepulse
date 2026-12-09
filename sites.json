@@ -29,6 +29,7 @@
     "sitewide_min": 5,
     "watch_max": 20
   },
+  "dashboard_url": "https://claude.ai/artifact/XicrnykXpFtUMymzjc8emj",
   "ai": {
     "provider": "auto",
     "openai_model": "gpt-6.2-sol",

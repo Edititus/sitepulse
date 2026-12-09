@@ -319,6 +319,7 @@ const messageInput = {
   siteCodes: sites.map((s) => s.code),
   sitemapErrors,
   runLink,
+  dashboardUrl: config.dashboard_url ?? null,
   thresholds: config.thresholds,
   alertCount: alerts.reduce((n, a) => n + (a.pages ?? 1), 0),
   watching,
