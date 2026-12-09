@@ -57,7 +57,7 @@ test("summary card: headline numbers first, a line per site, a results button", 
   } as ResultRow);
   const c: any = summaryCard({
     dateLabel: "8 Dec 2026", strategy: "mobile", minutes: 2, rows: [row({}), row({ url: "https://goelite.com/b", error: "TimeoutError", lab: undefined })],
-    siteCodes: ["GE"], sitemapErrors: {}, runLink: "https://github.com/x/actions/runs/1", dashboardUrl: "https://claude.ai/artifact/abc", thresholds: t,
+    siteCodes: ["GE"], sitemapErrors: {}, runLink: "https://github.com/x/actions/runs/1", thresholds: t,
     alertCount: 1, watching: 4, monthMinutes: 323,
   });
   assert.equal(c.header.title.content, "SitePulse daily check · 8 Dec 2026");
@@ -70,7 +70,6 @@ test("summary card: headline numbers first, a line per site, a results button", 
   assert.match(s, /about 323 of 2,000 free/);
   assert.match(s, /"url":"https:\/\/github.com\/x\/actions\/runs\/1"/);
   assert.match(s, /"content":"Open the run on GitHub"/);
-  assert.match(s, /"content":"View all pages"[^}]*\}?,?"url":"https:\/\/claude.ai\/artifact\/abc"/);
 });
 
 test("a refused card falls back to plain text", async () => {

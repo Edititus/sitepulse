@@ -54,7 +54,6 @@ export interface Config {
   thresholds: Thresholds;
   alerts?: AlertSettings;
   ai?: AiSettings;
-  dashboard_url?: string; // page listing every page's results, linked from the summary card
   sites: Site[];
 }
 
