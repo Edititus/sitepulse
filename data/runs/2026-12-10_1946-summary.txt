@@ -1,0 +1,88 @@
+SitePulse daily check: 10 Dec 2026 (mobile, lab test)
+Tested 908 pages on 6 sites in 56 min. 16 could not be tested.
+Pass = LCP ≤ 2.5 s, CLS ≤ 0.1, TBT ≤ 200 ms.
+⚠ 106 pages got worse since last check (see the alert message).
+Watching 6 pages that looked slower today: rechecked tomorrow, alert only if still slower.
+
+GE: 475 tested · 7% pass · median score 73 · median LCP 3.3 s · 10 errors
+ORG: 93 tested · 0% pass · median score 57 · median LCP 2.2 s
+D1CU: 150 tested · 0% pass · median score 64 · median LCP 3.8 s · 1 error
+D1CC: 56 tested · 11% pass · median score 80 · median LCP 2.7 s · 4 errors
+DOG: 83 tested · 0% pass · median score 60 · median LCP 2.6 s · 1 error
+VD: 51 tested · 8% pass · median score 79 · median LCP 2.9 s
+
+Slowest pages (time until main content shows):
+1. GE /referral: 28.5 s (score 37)
+2. ORG /top-15-day-1-cpt-universities: 28.4 s (score 32)
+3. ORG /day-1-cpt-universities-by-on-site-frequency: 21.4 s (score 31)
+4. VD /guides/gi-bill/california: 19.3 s (score 49)
+5. D1CU /lamar-university: 16.9 s (score 46)
+
+Could not be tested:
+- D1CC /ads: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-day1cpt-comprehensive: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-phd: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-westcliff: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CU /events/hass-2026: TimeoutError
+- +11 more in the results file
+
+GitHub minutes used this month: about 492 of 2,000 free.
+
+Full results: https://github.com/Edititus/sitepulse/actions/runs/48632070312
+
+----
+
+SitePulse alert: 106 pages got worse (10 Dec 2026, confirmed by 3 tests)
+
+1. D1CC sitewide: the same change on 34 pages (e.g. /blog/4-common-types-of-f1-visa-interview-questions-and-how-to-answer-them)
+   Something shared by these pages (header, footer, banner or pop-up) is the likely source.
+   New script source: scripts.clarity.ms, www.clarity.ms
+   Likely cause: Something new is loading from scripts.clarity.ms and www.clarity.ms
+   Draft fix (written by OpenAI, check before using): Why: LinkedIn’s render-blocking script is the strongest lead for why the headline paints late; Clarity is new, but the test doesn’t show it caused the delay. | Fix: In the HubSpot template, add `defer` to the existing script tag: `<script defer src="https://platform.linkedin.com/in.js"></script>`. | Check: Rerun the mobile PageSpeed test and confirm the script no longer appears under render-blocking requests, the headline paints sooner, and the LinkedIn integration still works.
+   Compared with: its usual result (last tests up to 7 Dec)
+
+2. D1CC template /events/*: 2 pages (e.g. /events/curry-spring2-26)
+   Page frozen by scripts (TBT): usually 365 ms, never above 895 ms in its last 4 tests, now 2339 ms
+   New script source: scripts.clarity.ms, www.clarity.ms
+   Likely cause: Something new is loading from scripts.clarity.ms and www.clarity.ms
+   Likely cause: Most of the wait (81%) is the main image ("1-Feb-06-2026-11-00-36-7242-PM") starting to download late, so it may be lazy-loaded or not preloaded
+   Likely cause: Heaviest third-party script: YouTube (840 ms of work)
+   Draft fix (written by OpenAI, check before using): Why: Third-party scripts are likely behind the jump in blocking time; Clarity is new, but YouTube caused the most measured blocking (840 ms). | Fix: On this HubSpot page, replace the YouTube embed with a thumbnail and Play button that loads the iframe only when clicked. | Check: Rerun the mobile PageSpeed test without clicking Play and confirm YouTube no longer loads during the test and total blocking time drops toward the usual 365 ms.
+   Compared with: its usual result (last tests up to 3 Dec)
+
+3. DOG sitewide: the same change on 15 pages (e.g. /blogs/day-1-cpt-in-3-minute)
+   Something shared by these pages (header, footer, banner or pop-up) is the likely source.
+   Layout jumping (CLS): usually 0, never above 0.031 in its last 3 tests, now 0.154
+   Also worse in yesterday's run, so this is not a one-day blip.
+   Likely cause: Element that moves the most: "Interested in Day 1 CPT? We are here to help :)" (div.page > div > div > div.WidgetWrapper__Wrapper-dNgyVS)
+   Similar past fix: Layout jumping because space isn't reserved (goelite.com (June–July): gallery slider, /universities filter bar, intro icons, Recent Events cards). What worked: Reserve the element's space in CSS before it loads (min-height, aspect-ratio with width: 100%, or a fixed icon box). Result: Gallery slider CLS 0.261 → about 0; filter bar 0.0266 → 0.
+   Watch out: Edit module.css, never the generated .min.css.
+   Draft fix (written by OpenAI, check before using): Why: The help widget likely shifts as it loads because its space isn’t reserved, though something loading above it could also push it down. | Fix: If the widget expands on load, set `min-height` on its wrapper in HubSpot’s `module.css` (not the generated `.min.css`), using the widget’s measured loaded height on mobile. | Check: Rerun the mobile PageSpeed test and confirm CLS drops below 0.1; if the widget still shifts, check what loads above it in Chrome DevTools’ Layout Shifts track.
+   Compared with: its usual result (last tests up to 3 Dec)
+
+4. DOG sitewide: the same change on 13 pages (e.g. /events/aua-fall25)
+   Something shared by these pages (header, footer, banner or pop-up) is the likely source.
+   New script source: cdnjs.cloudflare.com
+   Likely cause: Something new is loading from cdnjs.cloudflare.com
+   Likely cause: The main element changed: was "1-Sep-10-2025-10-49-37-9358-PM", now "Avila University Arizona Hybrid Program Info Session"
+   Draft fix (written by OpenAI, check before using): Why: Heavy third-party scripts are the clearest cause of the 1.8 seconds of blocking time; the test doesn’t show whether the new cdnjs script contributed. | Fix: In the HubSpot event template, replace the auto-loading YouTube embed with a “Play video” button that inserts the YouTube iframe only when clicked. | Check: Rerun PageSpeed’s mobile test on the same page and confirm blocking time drops, no YouTube requests fire before clicking Play, and the video still plays.
+   Compared with: its usual result (last tests up to 3 Dec)
+
+5. DOG /events/bau-winter25
+   Layout jumping (CLS): usually 0.034, never above 0.034 in its last 3 tests, now 0.154
+   New script source: cdnjs.cloudflare.com
+   Likely cause: Something new is loading from cdnjs.cloudflare.com
+   Likely cause: Element that moves the most: "Interested in Day 1 CPT? We are here to help :)" (div.page > div > div > div.WidgetWrapper__Wrapper-dNgyVS)
+   Likely cause: The main element changed: was "1-Jan-01-2026-05-23-25-8254-AM", now "OPT Expires→ What’s Next? Path to Keep Working in US with CPT"
+   Similar past fix: Layout jumping because space isn't reserved (goelite.com (June–July): gallery slider, /universities filter bar, intro icons, Recent Events cards). What worked: Reserve the element's space in CSS before it loads (min-height, aspect-ratio with width: 100%, or a fixed icon box). Result: Gallery slider CLS 0.261 → about 0; filter bar 0.0266 → 0.
+   Watch out: Edit module.css, never the generated .min.css.
+   Compared with: its usual result (last tests up to 3 Dec)
+
+6. ORG sitewide: the same change on 41 pages (e.g. /day-1-cpt-universities/curry-college)
+   Something shared by these pages (header, footer, banner or pop-up) is the likely source.
+   Layout jumping (CLS): usually 0.039, never above 0.039 in its last 2 tests, now 0.154
+   Also worse in yesterday's run, so this is not a one-day blip.
+   Likely cause: Element that moves the most: "Interested in Day 1 CPT? We are here to help :)" (div.page > div > div > div.WidgetWrapper__Wrapper-dNgyVS)
+   Similar past fix: Layout jumping because space isn't reserved (goelite.com (June–July): gallery slider, /universities filter bar, intro icons, Recent Events cards). What worked: Reserve the element's space in CSS before it loads (min-height, aspect-ratio with width: 100%, or a fixed icon box). Result: Gallery slider CLS 0.261 → about 0; filter bar 0.0266 → 0.
+   Watch out: Edit module.css, never the generated .min.css.
+   Compared with: its usual result (last tests up to 25 Nov)
