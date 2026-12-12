@@ -1,0 +1,56 @@
+SitePulse daily check: 12 Dec 2026 (mobile, lab test)
+Tested 909 pages on 6 sites in 47 min. 13 could not be tested.
+Pass = LCP ≤ 2.5 s, CLS ≤ 0.1, TBT ≤ 200 ms.
+⚠ 29 pages got worse since last check (see the alert message).
+Watching 56 pages that looked slower today: rechecked tomorrow, alert only if still slower.
+
+GE: 483 tested · 10% pass · median score 74 · median LCP 3.2 s · 9 errors
+ORG: 86 tested · 0% pass · median score 57 · median LCP 2.2 s
+D1CU: 140 tested · 0% pass · median score 63 · median LCP 4.1 s
+D1CC: 59 tested · 19% pass · median score 81 · median LCP 2.5 s · 4 errors
+DOG: 86 tested · 0% pass · median score 58 · median LCP 3.4 s
+VD: 55 tested · 26% pass · median score 83 · median LCP 2.3 s
+
+Slowest pages (time until main content shows):
+1. VD /guides/gi-bill/california: 36.9 s (score 46)
+2. ORG /top-15-day-1-cpt-universities: 28.3 s (score 35)
+3. DOG /low-residency-cpt-programs-at-westcliff-university-tuiti...: 22.5 s (score 45)
+4. ORG /day-1-cpt-universities-by-on-site-frequency: 22.1 s (score 47)
+5. VD /guides/veteran-disability-ratings: 20.6 s (score 66)
+
+Could not be tested:
+- D1CC /ads: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-day1cpt-comprehensive: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-phd: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-westcliff: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- GE /ai-application-guide/ciam: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- +8 more in the results file
+
+GitHub minutes used this month: about 590 of 2,000 free.
+
+Full results: https://github.com/Edititus/sitepulse/actions/runs/49017843590
+
+----
+
+SitePulse alert: 29 pages got worse (12 Dec 2026, confirmed by 3 tests)
+
+1. D1CC sitewide: the same change on 23 pages (e.g. /blog/f-1-visa-revoked-what-it-means-for-day-1-cpt-students)
+   Something shared by these pages (header, footer, banner or pop-up) is the likely source.
+   New script source: scripts.clarity.ms, www.clarity.ms
+   Likely cause: Something new is loading from scripts.clarity.ms and www.clarity.ms
+   Draft fix (written by OpenAI, check before using): Why: Third-party scripts are the likeliest cause of the 406 ms of blocking time, but the test doesn’t show whether the new Clarity script is responsible. | Fix: Record a Chrome Performance trace on a reload; if Clarity runs long tasks before the headline paints and is installed through Google Tag Manager, change its trigger to Window Loaded. | Check: Repeat the mobile PageSpeed test several times and confirm that blocking time drops, the headline paints no later, and Clarity still records visits.
+   Compared with: its usual result (last tests up to 5 Dec)
+
+2. D1CC template /events/*: 6 pages (e.g. /events/alliant-spring1-2027)
+   Layout jumping (CLS): usually 0, never above 0 in its last 2 tests, now 0.296
+   New script source: scripts.clarity.ms, www.clarity.ms
+   Likely cause: Something new is loading from scripts.clarity.ms and www.clarity.ms
+   Likely cause: Element that moves the most: "Register now
+
+Log in for a better experience.
+
+Fir" (ent-hero__columns > div.mh-dynamic-event-hero-columns__right), likely because of: Media element lacking an explicit size
+   Similar past fix: Layout jumping because space isn't reserved (goelite.com (June–July): gallery slider, /universities filter bar, intro icons, Recent Events cards). What worked: Reserve the element's space in CSS before it loads (min-height, aspect-ratio with width: 100%, or a fixed icon box). Result: Gallery slider CLS 0.261 → about 0; filter bar 0.0266 → 0.
+   Watch out: Edit module.css, never the generated .min.css.
+   Draft fix (written by OpenAI, check before using): Why: The hero poster likely loads without reserved space, shifting the “Register now” column on mobile. | Fix: In the HubSpot hero module, add `width` and `height` attributes to the poster’s `<img>` using its actual pixel dimensions so the browser reserves space before it loads. | Check: Rerun PageSpeed’s mobile test and confirm CLS drops from 0.296 toward 0 and the registration column no longer jumps.
+   Compared with: its usual result (last tests up to 5 Dec)
