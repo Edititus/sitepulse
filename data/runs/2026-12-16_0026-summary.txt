@@ -1,0 +1,43 @@
+SitePulse daily check: 16 Dec 2026 (mobile, lab test)
+Tested 892 pages on 6 sites in 48 min. 15 could not be tested.
+Pass = LCP ≤ 2.5 s, CLS ≤ 0.1, TBT ≤ 200 ms.
+⚠ 25 pages got worse since last check (see the alert message).
+Watching 2 pages that looked slower today: rechecked tomorrow, alert only if still slower.
+
+GE: 473 tested · 6% pass · median score 73 · median LCP 3.4 s · 9 errors
+ORG: 86 tested · 0% pass · median score 56 · median LCP 2.2 s
+D1CU: 145 tested · 0% pass · median score 62 · median LCP 3.9 s · 2 errors
+D1CC: 52 tested · 6% pass · median score 72 · median LCP 3.0 s · 4 errors
+DOG: 79 tested · 0% pass · median score 56 · median LCP 3.8 s
+VD: 57 tested · 14% pass · median score 80 · median LCP 2.7 s
+
+Slowest pages (time until main content shows):
+1. ORG /news/13-tips-you-have-to-know-after-facing-h1b-layoff: 46.9 s (score 32)
+2. VD /guides/gi-bill/california: 40.5 s (score 47)
+3. GE /blogs: 31.3 s (score 41)
+4. ORG /day-1-cpt-universities-by-on-site-frequency: 26.7 s (score 33)
+5. DOG /low-residency-cpt-programs-at-westcliff-university-tuiti...: 21.5 s (score 48)
+
+Could not be tested:
+- D1CC /ads: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-day1cpt-comprehensive: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-phd: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-westcliff: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CU /events/hass-2025: TimeoutError
+- +10 more in the results file
+
+GitHub minutes used this month: about 738 of 2,000 free.
+
+Full results: https://github.com/Edititus/sitepulse/actions/runs/49683387204
+
+----
+
+SitePulse alert: 25 pages got worse (16 Dec 2026, confirmed by 3 tests)
+
+1. DOG sitewide: the same change on 25 pages (e.g. /blogs)
+   Something shared by these pages (header, footer, banner or pop-up) is the likely source.
+   New script source: cdnjs.cloudflare.com
+   Likely cause: Something new is loading from cdnjs.cloudflare.com
+   Likely cause: The main element changed: was "Welcome to the CPTDog blog – your central resource for navigating Day 1 CPT pro…", now "section.cptd-bl-hero > div.cptd-bl-hero__inner > div.cptd-bl-hero__illustration > img.cptd-bl-hero__image"
+   Draft fix (written by OpenAI, check before using): Why: The hero image downloads in 74 ms but takes another 854 ms to appear, so the main slowdown is rendering, not the download. | Fix: Inspect the gap after the image downloads in Chrome’s Performance trace; if the new cdnjs script is blocking rendering and isn’t needed at startup, add `defer` to its `<script>` tag in the HubSpot template. | Check: Rerun PageSpeed’s mobile test and confirm the hero’s render delay and LCP drop and the blog still works.
+   Compared with: its usual result (last tests up to 14 Dec)
