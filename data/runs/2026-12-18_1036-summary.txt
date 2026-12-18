@@ -1,0 +1,49 @@
+SitePulse daily check: 18 Dec 2026 (mobile, lab test)
+Tested 881 pages on 6 sites in 42 min. 15 could not be tested.
+Pass = LCP ≤ 2.5 s, CLS ≤ 0.1, TBT ≤ 200 ms.
+⚠ 19 pages got worse since last check (see the alert message).
+Watching 3 pages that looked slower today: rechecked tomorrow, alert only if still slower.
+
+GE: 466 tested · 9% pass · median score 77 · median LCP 3.3 s · 11 errors
+ORG: 92 tested · 0% pass · median score 65 · median LCP 2.2 s
+D1CU: 149 tested · 0% pass · median score 65 · median LCP 3.8 s
+D1CC: 40 tested · 18% pass · median score 87 · median LCP 2.6 s · 4 errors
+DOG: 79 tested · 0% pass · median score 70 · median LCP 3.2 s
+VD: 55 tested · 28% pass · median score 81 · median LCP 2.4 s
+
+Slowest pages (time until main content shows):
+1. ORG /news/7-alternative-paths-if-h1b-lottery-not-selected: 48.0 s (score 44)
+2. ORG /top-15-day-1-cpt-universities: 28.7 s (score 39)
+3. VD /guides/va-approved-schools: 22.2 s (score 59)
+4. ORG /day-1-cpt-universities-by-on-site-frequency: 21.4 s (score 39)
+5. DOG /blogs/h1b-rejection-case: 20.6 s (score 43)
+
+Could not be tested:
+- D1CC /ads: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-day1cpt-comprehensive: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-phd: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-westcliff: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- GE /ai-application-guide/aua: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- +10 more in the results file
+
+GitHub minutes used this month: about 878 of 2,000 free.
+
+Full results: https://github.com/Edititus/sitepulse/actions/runs/50277516721
+
+----
+
+SitePulse alert: 19 pages got worse (18 Dec 2026, confirmed by 3 tests)
+
+1. DOG sitewide: the same change on 18 pages (e.g. /blogs/day-1-cpt-to-h1b)
+   Something shared by these pages (header, footer, banner or pop-up) is the likely source.
+   New script source: cdnjs.cloudflare.com
+   Likely cause: Something new is loading from cdnjs.cloudflare.com
+   Likely cause: The main element changed: was "div.pwr-post-header > div.pwr-post-featured > picture.pwr--abs-full > img", now "header.cptd-bp-hero > div.cptd-bp-hero__content > figure.cptd-bp-hero__image > img"
+   Draft fix (written by OpenAI, check before using): Why: Render-blocking CSS is the strongest lead: the hero image already loads eagerly at high priority, and there’s no evidence yet that the new CDN script delays it. | Fix: In the shared HubSpot blog-post template, inline the styles needed to display the hero and first screen, then load the rest of `template_main.min.css` asynchronously. | Check: Rerun the mobile PageSpeed test and confirm the hero paints sooner than 3.6 seconds without increasing layout shift.
+   Compared with: its usual result (last tests up to 14 Dec)
+
+2. DOG /cpt-insurance
+   New embed (calendar, video, chat…): www.facebook.com
+   Likely cause: Something new is embedded from www.facebook.com
+   Draft fix (written by OpenAI, check before using): Why: The new Facebook embed is the most likely cause of the slowdown because Facebook accounts for 534 ms of blocking time in the lab test. | Fix: In the HubSpot page editor, replace the Facebook embed with a “Load Facebook content” button that loads the embed only when clicked, leaving marketing trackers unchanged. | Check: Rerun PageSpeed Insights on mobile and confirm Total Blocking Time drops from 1,339 ms, then test that the button still loads the embed.
+   Compared with: its usual result (last tests up to 17 Dec)
