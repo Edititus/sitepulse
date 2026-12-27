@@ -1,0 +1,48 @@
+SitePulse daily check: 27 Dec 2026 (mobile, lab test)
+Tested 867 pages on 6 sites in 39 min. 15 could not be tested.
+Pass = LCP ≤ 2.5 s, CLS ≤ 0.1, TBT ≤ 200 ms.
+⚠ 13 pages got worse since last check (see the alert message).
+Watching 1 page that looked slower today: rechecked tomorrow, alert only if still slower.
+
+GE: 467 tested · 14% pass · median score 81 · median LCP 3.3 s · 11 errors
+ORG: 75 tested · 0% pass · median score 68 · median LCP 2.2 s
+D1CU: 149 tested · 0% pass · median score 69 · median LCP 3.8 s
+D1CC: 43 tested · 30% pass · median score 88 · median LCP 2.0 s · 4 errors
+DOG: 73 tested · 0% pass · median score 74 · median LCP 2.6 s
+VD: 60 tested · 27% pass · median score 86 · median LCP 2.3 s
+
+Slowest pages (time until main content shows):
+1. VD /guides/gi-bill/california: 36.3 s (score 51)
+2. ORG /top-15-day-1-cpt-universities: 29.2 s (score 42)
+3. GE /westcliff-application: 29.1 s (score 14)
+4. VD /guides/gi-bill/montgomery-vs-post-9/11: 17.2 s (score 62)
+5. ORG /cheapest-day-1-cpt-universities: 15.9 s (score 45)
+
+Could not be tested:
+- D1CC /ads: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-day1cpt-comprehensive: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-phd: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-westcliff: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- GE /ai-application-guide/aua: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- +10 more in the results file
+
+GitHub minutes used this month: about 1280 of 2,000 free.
+
+Full results: https://github.com/Edititus/sitepulse/actions/runs/52099845793
+
+----
+
+SitePulse alert: 13 pages got worse (27 Dec 2026, confirmed by 3 tests)
+
+1. DOG /h1b/h1b-layoff
+   New embed (calendar, video, chat…): www.facebook.com
+   Likely cause: Something new is embedded from www.facebook.com
+   Draft fix (written by OpenAI, check before using): Why: The new Facebook embed is the most likely cause of the slowdown because Facebook added 304 ms of blocking time in the test. | Fix: In the HubSpot page editor, replace the Facebook embed with a “Load Facebook content” button that inserts the embed only when clicked; leave marketing trackers unchanged. | Check: Rerun the mobile PageSpeed test without clicking and confirm Total Blocking Time drops below the 843 ms baseline, then click the button to verify the embed still loads.
+   Compared with: its usual result (last tests up to 26 Dec)
+
+2. VD sitewide: the same change on 12 pages (e.g. /posts/criminal-justice-degrees-for-veterans)
+   Something shared by these pages (header, footer, banner or pop-up) is the likely source.
+   New script source: analytics.tiktok.com
+   Likely cause: Something new is loading from analytics.tiktok.com
+   Draft fix (written by OpenAI, check before using): Why: The new TikTok script may be slowing the page, but the test doesn’t show whether it runs before the main headline appears. | Fix: Record a slow-mobile Chrome Performance trace and check whether `analytics.tiktok.com` work delays the headline paint before changing the tag. | Check: If the trace shows a delay, test loading TikTok after the headline paints, rerun PageSpeed under the same conditions, and verify that TikTok events still fire and LCP improves.
+   Compared with: its usual result (last tests up to 20 Dec)
