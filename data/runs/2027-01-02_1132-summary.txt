@@ -1,0 +1,65 @@
+SitePulse daily check: 2 Jan 2027 (mobile, lab test)
+Tested 907 pages on 6 sites in 47 min. 13 could not be tested.
+Pass = LCP ≤ 2.5 s, CLS ≤ 0.1, TBT ≤ 200 ms.
+⚠ 19 pages got worse since last check (see the alert message).
+Watching 2 pages that looked slower today: rechecked tomorrow, alert only if still slower.
+
+GE: 487 tested · 12% pass · median score 77 · median LCP 3.3 s · 9 errors
+ORG: 84 tested · 0% pass · median score 58 · median LCP 2.2 s
+D1CU: 138 tested · 0% pass · median score 54 · median LCP 4.2 s
+D1CC: 59 tested · 10% pass · median score 74 · median LCP 3.2 s · 4 errors
+DOG: 82 tested · 0% pass · median score 62 · median LCP 3.1 s
+VD: 57 tested · 5% pass · median score 64 · median LCP 2.4 s
+
+Slowest pages (time until main content shows):
+1. VD /schools/california-institute-of-advanced-management: 56.1 s (score 25)
+2. GE /westcliff-application: 32.5 s (score 23)
+3. ORG /top-15-day-1-cpt-universities: 29.6 s (score 32)
+4. ORG /day-1-cpt-universities-by-on-site-frequency: 22.4 s (score 34)
+5. VD /guides/veteran-disability-ratings: 20.0 s (score 35)
+
+Could not be tested:
+- D1CC /ads: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-day1cpt-comprehensive: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-phd: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- D1CC /ads-westcliff: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- GE /ai-application-guide/ciam: HTTP 400: Lighthouse returned error: NO_FCP. The page did not paint any content. Please ensure you keep the browser window in the foreground during the load and try again. (NO_FCP)
+- +8 more in the results file
+
+GitHub minutes used this month: about 95 of 2,000 free.
+
+Full results: https://github.com/Edititus/sitepulse/actions/runs/53291416796
+
+----
+
+SitePulse alert: 19 pages got worse (2 Jan 2027, confirmed by 3 tests)
+
+1. D1CU /bay-atlantic-university/ms-cloud-computing-engineering
+   New script source: js-na2.hs-scripts.com
+   New embed (calendar, video, chat…): goelite.com
+   Likely cause: Something new is embedded from goelite.com (plus 1 helper source it loads)
+   Likely cause: The page got heavier: 2.2 MB → 3.6 MB
+   Draft fix (written by OpenAI, check before using): Why: The SearchAtlas script is the clearest bottleneck: PageSpeed estimates it delays rendering by about 1.9 seconds. | Fix: If the script isn’t needed to display the top of the page, add `defer` to its existing tag in HubSpot: `<script defer src="https://static-assets.searchatlas.com/public/scripts/dynamic_optimization.js"></script>`. | Check: Rerun mobile PageSpeed and confirm the script no longer appears as render-blocking, the hero appears sooner, and tracking still works.
+   Compared with: its usual result (last tests up to 29 Dec)
+
+2. ORG sitewide: the same change on 16 pages (e.g. /news/ibm-consulting-ends-visa-sponsorship)
+   Something shared by these pages (header, footer, banner or pop-up) is the likely source.
+   Layout jumping (CLS): usually 0.061, never above 0.061 in its last 3 tests, now 0.154
+   Also worse in yesterday's run, so this is not a one-day blip.
+   Likely cause: Element that moves the most: "Interested in Day 1 CPT? We are here to help :)" (div.page > div > div > div.WidgetWrapper__Wrapper-dNgyVS)
+   Similar past fix: Layout jumping because space isn't reserved (goelite.com (June–July): gallery slider, /universities filter bar, intro icons, Recent Events cards). What worked: Reserve the element's space in CSS before it loads (min-height, aspect-ratio with width: 100%, or a fixed icon box). Result: Gallery slider CLS 0.261 → about 0; filter bar 0.0266 → 0.
+   Watch out: Edit module.css, never the generated .min.css.
+   Draft fix (written by OpenAI, check before using): Why: The “Interested in Day 1 CPT?” widget likely shifts the layout because its space isn’t reserved before it loads. | Fix: In `module.css` (not the generated `.min.css`), set `min-height` on `.WidgetWrapper__Wrapper-dNgyVS` to the widget’s measured loaded height on mobile. | Check: Rerun PageSpeed’s mobile test on the affected pages and confirm the widget no longer shifts and CLS returns to 0.061 or lower.
+   Compared with: its usual result (last tests up to 26 Dec)
+
+3. VD template /posts/*: 2 pages (e.g. /posts/best-artificial-intelligence-degrees-for-veterans)
+   Layout jumping (CLS): usually 0.027, never above 0.027 in its last 4 tests, now 0.223
+   New script source: js-na2.usemessages.com, www.google.com, www.gstatic.com
+   New embed (calendar, video, chat…): app-na2.hubspot.com, www.google.com
+   Likely cause: Something new is embedded from www.google.com (plus 3 helper sources it loads)
+   Likely cause: Element that moves the most: "Questions about your VA education benefits? I can " (div.page > div > div > div.WidgetWrapper__Wrapper-dNgyVS)
+   Likely cause: The page got heavier: 7.3 MB → 10.0 MB
+   Similar past fix: Live chat loading on page open (the deferral may have stopped working) (goelite.com (July), D1CU and D1CC (Oct 1)). What worked: Set window.hsConversationsSettings = { loadImmediately: false } and start the chat on the first scroll, click, key press or tap (Site header HTML on goelite.com; child theme _base.html on D1CU/D1CC). Result: D1CC mobile blocking time 490 → about 390 ms with this change alone.
+   Watch out: The config line must come before the loader. Check with HubSpotConversations.widget.status(), not by fetching the page (fetched copies were cached).
+   Draft fix (written by OpenAI, check before using): Why: HubSpot live chat likely loads before anyone interacts, and its VA benefits prompt accounts for most of the measured layout shift. | Fix: In HubSpot’s site header HTML, add `<script>window.hsConversationsSettings = { loadImmediately: false };</script>` before the chat loader, then call `HubSpotConversations.widget.load()` on the first scroll, click, key press, or tap. | Check: In a fresh browser session, verify with `HubSpotConversations.widget.status()` that chat loads only after interaction, then rerun mobile PageSpeed and check that CLS drops toward 0.027.
+   Compared with: its usual result (last tests up to 26 Dec)
